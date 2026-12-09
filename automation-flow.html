@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shrimp &amp; Fish Factory Management System · Agentic Automation Flow</title>
+<style>
+  :root{
+    --ink:#111827; --muted:#4b5563; --line:#1f2937; --on-line:#fff;
+    --card:#fff; --card-a:rgba(255,255,255,.96); --bg:#f8fafc; --ink2:#374151; --dim:#94a3b8;
+    --mint:#a7f3d0; --mint-b:#34d399;
+    --blue:#bfdbfe; --blue-b:#3b82f6;
+    --peach:#fde4c3; --peach-b:#d97706;
+    --pink:#fbcfe8; --pink-b:#db2777;
+    --lav:#ddd6fe; --lav-b:#7c3aed;
+    --red:#fee2e2; --red-b:#dc2626;
+    --ok:#16a34a; --magenta:#d61fd0;
+    --t-yellow:#fef3c7; --t-yellow2:#fffbeb; --t-green:#dcfce7; --t-red:#fee2e2; --t-pink:#fdf4ff;
+    --t-slate:#f1f5f9; --t-slate2:#e2e8f0; --t-slate3:#cbd5e1; --t-blue:#dbeafe; --t-orange:#ffedd5;
+    --tx-green:#15803d; --tx-red:#b91c1c; --tx-amber:#b45309; --tx-blue:#1d4ed8;
+    --glow:none;
+  }
+  /* ---------- dark theme: deep navy, soft neon ---------- */
+  body.dark{
+    --ink:#ededf0; --muted:#9a9ca5; --line:#34363d; --on-line:#fff;
+    --card:#111214; --card-a:rgba(17,18,20,.92); --bg:#050506; --ink2:#c9cad1; --dim:#4b4e57;
+    --mint:rgba(52,211,153,.20); --mint-b:#34d399;
+    --blue:rgba(96,165,250,.20); --blue-b:#60a5fa;
+    --peach:rgba(251,146,60,.20); --peach-b:#fb923c;
+    --pink:rgba(244,114,182,.20); --pink-b:#f472b6;
+    --lav:rgba(167,139,250,.22); --lav-b:#a78bfa;
+    --red:rgba(248,113,113,.22); --red-b:#f87171;
+    --ok:#22c55e; --magenta:#f04ce9;
+    --t-yellow:rgba(250,204,21,.13); --t-yellow2:rgba(250,204,21,.05); --t-green:rgba(34,197,94,.14);
+    --t-red:rgba(239,68,68,.16); --t-pink:rgba(232,121,249,.12); --t-slate:#0b0b0d; --t-slate2:#1c1d21;
+    --t-slate3:#2c2e34; --t-blue:rgba(96,165,250,.16); --t-orange:rgba(251,146,60,.16);
+    --tx-green:#4ade80; --tx-red:#fca5a5; --tx-amber:#fcd34d; --tx-blue:#93c5fd;
+    --glow:0 0 22px rgba(240,76,233,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:1360px;margin:0 auto;padding:28px 22px 60px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .bar{width:8px;height:56px;background:var(--mint-b);border-radius:3px}
+  h1{font-size:clamp(26px,3.4vw,46px);margin:0;font-weight:800;letter-spacing:-.5px}
+  h1 .hl{background:var(--magenta);color:var(--on-line);padding:0 14px;border-radius:12px}
+  .sub{color:var(--muted);margin:6px 0 18px 24px;font-size:15px}
+  .brand{margin-left:auto;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:8px}
+  .brand span{display:inline-grid;place-items:center;width:34px;height:34px;border:2.5px solid var(--line);border-radius:10px;background:var(--mint)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px;padding:12px 14px;background:var(--card);border:2.5px solid var(--line);border-radius:14px}
+  .btn{font:inherit;font-weight:700;font-size:14px;border:2.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;transition:transform .12s, box-shadow .12s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--line)}
+  .btn.primary{background:var(--mint)}
+  .btn.danger{background:var(--red)}
+  .btn.on{background:var(--line);color:var(--on-line)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);vertical-align:-2px;margin-right:5px}
+
+  /* ---------- end-to-end pipeline strip ---------- */
+  .pipeline{position:sticky;top:8px;z-index:50;background:var(--card-a);backdrop-filter:blur(6px);border:2.5px solid var(--line);border-radius:16px;padding:18px 16px 14px;margin-bottom:22px;transition:padding .25s, box-shadow .25s}
+  .pipeline h3{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:10px;transition:margin .25s, font-size .25s}
+  .pipeline h3 .now{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);background:var(--mint);border:2px solid var(--line);border-radius:99px;padding:2px 10px}
+  .pipeline h3 .now.err{background:var(--red)}
+  .pipeline.stuck{padding:8px 16px 8px;box-shadow:0 6px 0 var(--line), 0 12px 24px rgba(0,0,0,.08)}
+  .pipeline.stuck h3{margin-bottom:6px;font-size:12px}
+  .pipeline.stuck .pipe .p .c{width:40px;height:40px;font-size:18px;margin-bottom:3px}
+  .pipeline.stuck .pipe .rail{top:20px}
+  .pipe .p .c{transition:width .25s,height .25s,font-size .25s}
+  .sentinel{height:1px}
+  .pipe{display:flex;align-items:center;justify-content:space-between;gap:0;position:relative}
+  .pipe .p{flex:0 0 auto;text-align:center;cursor:pointer;z-index:2;width:96px}
+  .pipe .p .c{width:54px;height:54px;margin:0 auto 6px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-size:24px;background:var(--card);transition:transform .25s, background .25s, box-shadow .25s}
+  .pipe .p small{display:block;font-size:12px;font-weight:700;line-height:1.2}
+  .pipe .p.active .c{transform:scale(1.15);background:var(--mint);box-shadow:0 0 0 6px rgba(52,211,153,.25)}
+  .pipe .p.err .c{background:var(--red);box-shadow:0 0 0 6px rgba(220,38,38,.2)}
+  .pipe .rail{position:absolute;left:48px;right:48px;top:27px;height:4px;background:repeating-linear-gradient(90deg,var(--dim) 0 8px,transparent 8px 14px);z-index:1}
+  .pipe .rail .fill{position:absolute;left:0;top:0;height:100%;width:0;background:var(--mint-b);transition:width .6s ease;border-radius:2px}
+  .pipe .rail .dot{position:absolute;top:-7px;width:18px;height:18px;border-radius:50%;background:var(--magenta);border:2.5px solid var(--line);left:0;transition:left .6s ease;margin-left:-9px}
+
+  /* ---------- stage rows ---------- */
+  .row{display:grid;grid-template-columns:230px 1fr 250px;gap:16px;margin-bottom:18px;scroll-margin-top:130px}
+  .row.current > .card{box-shadow:0 0 0 4px var(--magenta)}
+  .card{background:var(--card);border:2.5px solid var(--line);border-radius:16px}
+  .name{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+  .name .ico{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;border:3px solid var(--line);margin-bottom:12px}
+  .name h2{margin:0;font-size:19px;line-height:1.25}
+  .name .tag{margin-top:8px;font-size:12px;font-weight:700;background:var(--line);color:var(--on-line);padding:3px 10px;border-radius:99px}
+  .name .no{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;letter-spacing:.1em}
+
+  .flowcard{padding:18px 18px 12px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .flowtop{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .flowtop .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:auto}
+  .mini{font:inherit;font-size:12px;font-weight:700;border:2px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer}
+  .mini.ok{background:var(--mint)} .mini.bad{background:var(--red)}
+  .mini.sel{outline:3px solid var(--line);outline-offset:1px}
+
+  .flow{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;row-gap:14px}
+  .step{position:relative;flex:1 1 120px;min-width:118px;max-width:190px;border:2.5px solid var(--line);border-radius:12px;padding:10px 10px 10px;background:var(--card);cursor:pointer;transition:transform .2s, box-shadow .2s, background .3s, opacity .3s;display:flex;flex-direction:column;gap:4px}
+  .step:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--line)}
+  .step .num{position:absolute;top:-11px;left:-9px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--on-line);font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--card)}
+  .step .em{font-size:24px;line-height:1}
+  .step b{font-size:13.5px;line-height:1.2}
+  .step span{font-size:11.5px;color:var(--muted);line-height:1.3}
+  .step.c-mint{background:var(--mint)} .step.c-blue{background:var(--blue)} .step.c-peach{background:var(--peach)}
+  .step.c-pink{background:var(--pink)} .step.c-lav{background:var(--lav)}
+  .step.dim{opacity:.35}
+  .step.live{box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--magenta);transform:translateY(-3px)}
+  .step.done::after{content:"✓";position:absolute;top:-11px;right:-9px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:var(--on-line);font-weight:900;font-size:13px;display:grid;place-items:center;border:2px solid var(--card)}
+  .step.fail{background:var(--red)!important;animation:shake .45s}
+  .step.fail::after{content:"✕";position:absolute;top:-11px;right:-9px;width:24px;height:24px;border-radius:50%;background:var(--red-b);color:var(--on-line);font-weight:900;font-size:13px;display:grid;place-items:center;border:2px solid var(--card)}
+  .step.picked{outline:3px dashed var(--magenta);outline-offset:3px}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+  .arrow{flex:0 0 34px;align-self:center;height:4px;position:relative;margin:0 2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px);background-size:20px 4px;opacity:.55}
+  .arrow::after{content:"";position:absolute;right:-2px;top:-6px;border-left:10px solid var(--line);border-top:8px solid transparent;border-bottom:8px solid transparent}
+  .arrow.flowing{opacity:1;animation:dash .5s linear infinite;background:repeating-linear-gradient(90deg,var(--magenta) 0 6px,transparent 6px 10px);background-size:20px 4px}
+  .arrow.flowing::after{border-left-color:var(--magenta)}
+  .arrow.red{opacity:1;background:repeating-linear-gradient(90deg,var(--red-b) 0 6px,transparent 6px 10px);background-size:20px 4px}
+  .arrow.red::after{border-left-color:var(--red-b)}
+  @keyframes dash{to{background-position:20px 0}}
+
+  .loopnote{margin-top:12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .loopnote .spin{display:inline-block;animation:spin 3s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* detail / error panel */
+  .detail{margin-top:12px;border:2.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);font-size:13.5px;line-height:1.5;display:none;animation:rise .3s ease}
+  .detail.show{display:block}
+  .detail.ok{background:var(--t-green);border-color:var(--ok)}
+  .detail.bad{background:var(--t-red);border-color:var(--red-b)}
+  .detail h4{margin:0 0 6px;font-size:14px}
+  .detail .kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px}
+  .detail .kv dt{font-weight:700}
+  .detail .kv dd{margin:0}
+  .detail code{background:rgba(0,0,0,.07);padding:1px 6px;border-radius:5px;font-size:12.5px}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .desc{padding:18px;display:flex;flex-direction:column;justify-content:center;gap:12px;border-left-style:dashed}
+  .desc p{margin:0;font-weight:700;text-align:center;font-size:15px;line-height:1.4}
+  .desc ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .desc li{font-size:12.5px;background:var(--t-slate);border:1.5px solid var(--t-slate3);border-radius:8px;padding:6px 8px;line-height:1.35}
+  .desc li::before{content:"💼 "}
+
+  /* ---------- business impact ---------- */
+  .impact{margin-top:28px}
+  .impact h2{font-size:26px;margin:0 0 4px}
+  .impact > p{color:var(--muted);margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .ib{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:16px;transition:transform .2s}
+  .ib:hover{transform:translateY(-3px);box-shadow:0 4px 0 var(--line)}
+  .ib .e{font-size:28px}
+  .ib h4{margin:8px 0 4px;font-size:16px}
+  .ib p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+  .ib .before{margin-top:10px;font-size:12.5px;display:grid;gap:4px}
+  .ib .before div{padding:5px 8px;border-radius:7px}
+  .ib .before .m{background:var(--red)} .ib .before .a{background:var(--mint)}
+
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12.5px}
+
+  @media (max-width:1100px){
+    .row{grid-template-columns:1fr}
+    .name{flex-direction:row;gap:16px;justify-content:flex-start;text-align:left}
+    .name .ico{width:64px;height:64px;font-size:30px;margin:0}
+    .desc{border-left-style:solid}
+    .pipe .p{width:70px} .pipe .p small{font-size:10.5px}
+    .pipe .p .c{width:42px;height:42px;font-size:19px}
+    .pipe .rail{top:21px;left:35px;right:35px}
+  }
+  @media (max-width:640px){ .arrow{flex-basis:100%;height:18px;width:4px;background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 10px)} .arrow::after{display:none} .step{max-width:none} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+  /* =================== VIEW TABS =================== */
+  .tabs{display:inline-flex;border:2.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+  .tabs button{font:inherit;font-weight:800;font-size:14px;border:0;background:var(--card);padding:9px 16px;cursor:pointer;display:flex;gap:7px;align-items:center;color:var(--ink)}
+  .tabs button + button{border-left:2.5px solid var(--line)}
+  .tabs button.on{background:var(--line);color:var(--on-line)}
+  .tabs button small{font-weight:600;font-size:11px;opacity:.7}
+  .viewbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+  .viewbar p{margin:0;color:var(--muted);font-size:13.5px}
+
+  /* =================== LIVE AGENT RUN · ONE SCREEN · AUTOMATED FACTORY =================== */
+  .ff{position:fixed;inset:0;z-index:1000;display:grid;grid-template-rows:auto 1fr 116px;background:var(--bg);color:var(--ink);font-family:inherit}
+  .ff[hidden]{display:none}
+  .ff-top{position:relative;display:flex;align-items:center;gap:14px;padding:10px 16px 14px;background:var(--card);border-bottom:2.5px solid var(--line);flex-wrap:wrap}
+  .ff-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(-45deg,#fbbf24 0 10px,#111827 10px 20px);animation:hazard 1.2s linear infinite;background-size:28.28px 5px}
+  @keyframes hazard{to{background-position:28.28px 0}}
+  .ff-title{display:flex;align-items:center;gap:10px}
+  .ff-title .lg{position:relative;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:22px;background:var(--peach);border:2.5px solid var(--line)}
+  .ff-title .lg::before,.ff-title .lg::after{content:"";position:absolute;top:-4px;left:10px;width:8px;height:8px;border-radius:50%;background:var(--t-slate3);animation:smoke 2.4s ease-out infinite}
+  .ff-title .lg::after{left:20px;animation-delay:1.2s}
+  @keyframes smoke{0%{opacity:.9;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-18px) scale(1.8)}}
+  .ff-title b{display:block;font-size:17px}
+  .ff-title small{color:var(--muted);font-size:12px}
+  .ff-ctrl{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .ff .tabs button{padding:7px 12px;font-size:13px}
+  .ff .ffb{padding:6px 10px}
+  .ff-top{flex-wrap:nowrap}
+  .ff-top .tabs button{padding:7px 11px;font-size:12.5px;white-space:nowrap}
+  .ff-top .theme .lbl{display:none}
+  .ff-top .theme{padding:5px}
+  .ff-top .ffb{padding:6px 10px;white-space:nowrap}
+  .ff-top .ff-title b{white-space:nowrap}
+  @media (max-width:1500px){ .ff-top .ff-title small{display:none} }
+  @media (max-width:1280px){ .ff-top{flex-wrap:wrap} }
+  .ffb{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .ffb:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--line)}
+  .ffb.go{background:var(--mint)}
+  .ffb.bad{background:var(--red)}
+  .ffs{font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+  .ffs select{font:inherit;font-weight:700;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:4px}
+
+  .ff-main{display:grid;grid-template-columns:1fr 280px;min-height:0}
+  .ff-wrap{overflow:auto;padding:12px 14px;min-height:0}
+  /* factory floor */
+  .ff-lanes{position:relative;display:flex;flex-direction:column;gap:9px;min-width:1000px;height:100%;min-height:600px;padding:6px;border-radius:14px;
+    background-color:var(--t-slate);background-image:linear-gradient(var(--t-slate2) 1px,transparent 1px),linear-gradient(90deg,var(--t-slate2) 1px,transparent 1px);background-size:22px 22px}
+  .ff-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:visible}
+  .lk{fill:none;stroke:var(--dim);stroke-width:2;stroke-dasharray:5 5}
+  .lk.on{stroke:var(--magenta);stroke-width:3;animation:ffdash .6s linear infinite}
+  .lk.ok{stroke:var(--ok);stroke-width:2.5;stroke-dasharray:none}
+  .lk.retry{stroke:var(--red-b);stroke-width:3;animation:ffdash .5s linear infinite reverse}
+  @keyframes ffdash{to{stroke-dashoffset:-20}}
+
+  /* one conveyor line per stage */
+  .lane{flex:1;display:grid;grid-template-columns:200px 1fr;background:var(--card);border:2.5px solid var(--line);border-radius:14px;min-height:74px;transition:box-shadow .3s,background .3s}
+  .lane.act{box-shadow:0 0 0 4px var(--magenta)}
+  .lane.fin{background:var(--t-green)}
+  .lane.stopped{box-shadow:0 0 0 4px var(--red-b);background:var(--t-red)}
+  .station{position:relative;display:flex;gap:8px;align-items:center;padding:6px 10px;border-right:2.5px solid var(--line);border-radius:11px 0 0 11px;
+    background:repeating-linear-gradient(-45deg,var(--t-yellow) 0 9px,var(--t-yellow2) 9px 18px)}
+  .station .bot{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--blue);border:2.5px solid var(--line);display:grid;place-items:center;font-size:22px}
+  .station .gear{position:absolute;right:-7px;bottom:-6px;font-size:14px;line-height:1}
+  .lane.act .bot{animation:work .45s ease-in-out infinite alternate}
+  .lane.act .gear{animation:spin 1s linear infinite}
+  .lane.fin .bot{background:var(--mint)}
+  .lane.stopped .bot{background:var(--red);animation:none}
+  @keyframes work{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-3px) rotate(5deg)}}
+  .beacon{position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--t-slate3);border:1.5px solid var(--line)}
+  .lane.act .beacon{background:#22c55e;animation:ffblink .7s infinite}
+  .lane.fin .beacon{background:#22c55e}
+  .lane.stopped .beacon{background:var(--red-b);animation:ffblink .3s infinite;box-shadow:0 0 10px var(--red-b)}
+  .sinfo{min-width:0}
+  .sinfo .st{display:block;font-size:9.5px;font-weight:800;color:var(--magenta);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sinfo b{display:block;font-size:12px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .guard{display:inline-block;margin-top:3px;font-size:10px;font-weight:700;border-radius:99px;padding:1px 7px;border:1.5px dashed var(--dim);color:var(--muted);background:var(--card);transition:all .3s;white-space:nowrap}
+  .guard.pass{border:1.5px solid var(--ok);color:var(--tx-green);background:var(--t-green)}
+  .guard.caught{border:1.5px solid var(--red-b);color:var(--tx-red);background:var(--red);animation:ffblink .5s 3}
+  .guard.heal{border:1.5px solid var(--peach-b);color:var(--tx-amber);background:var(--t-yellow)}
+  @keyframes ffblink{50%{opacity:.35}}
+
+  .belt{position:relative;display:flex;align-items:center;justify-content:space-around;gap:14px;padding:8px 60px 15px}
+  .lane.rev .belt{flex-direction:row-reverse}
+  .belt::after{content:"";position:absolute;left:48px;right:48px;bottom:4px;height:8px;border-radius:99px;border:2px solid var(--line);
+    background:repeating-linear-gradient(90deg,var(--dim) 0 6px,var(--t-slate2) 6px 12px);background-size:12px 100%}
+  .lane.act .belt::after{animation:belt .5s linear infinite}
+  .lane.rev.act .belt::after{animation-direction:reverse}
+  .lane.stopped .belt::after{animation:none;background:repeating-linear-gradient(90deg,var(--tx-red) 0 6px,var(--t-red) 6px 12px)}
+  @keyframes belt{to{background-position:12px 0}}
+
+  .fn{position:relative;z-index:3;flex:0 1 180px;min-width:112px;display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-size:11.5px;line-height:1.22;cursor:pointer;transition:transform .2s,box-shadow .25s,background .25s}
+  .fn:hover{box-shadow:0 3px 0 var(--line)}
+  .fn > div:last-child{min-width:0}
+  .fn .em{font-size:16px;line-height:1.1}
+  .fn b{display:block;font-size:11.5px}
+  .fn span{color:var(--ink2);font-size:10.5px}
+  .fn b,.fn span{overflow-wrap:break-word;hyphens:auto}
+  .fn span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fn .n{position:absolute;top:-10px;left:-10px;min-width:21px;height:21px;padding:0 4px;border-radius:99px;background:var(--line);border:2px solid var(--card);color:var(--on-line);font-size:10px;font-weight:800;display:grid;place-items:center}
+  .fn.a-mint{background:var(--mint)}.fn.a-blue{background:var(--blue)}.fn.a-peach{background:var(--peach)}.fn.a-lav{background:var(--lav)}.fn.a-pink{background:var(--pink)}
+  .fn.run{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--magenta);transform:translateY(-3px) scale(1.04)}
+  .fn.ok::after,.fn.bad::after,.fn.heal::after{position:absolute;top:-10px;right:-9px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--on-line);border:2px solid var(--card)}
+  .fn.ok::after{content:"✓";background:var(--ok)}
+  .fn.bad{background:var(--red)!important;border-color:var(--red-b);animation:shake .45s}
+  .fn.bad::after{content:"✕";background:var(--red-b)}
+  .fn.heal{background:var(--t-yellow)!important;border-color:var(--peach-b)}
+  .fn.heal::after{content:"⟳";background:var(--peach-b)}
+  .fn.sel{outline:3px dashed var(--magenta);outline-offset:3px}
+
+  /* crate riding the belt */
+  .crate{position:absolute;z-index:4;display:none;flex-direction:column;align-items:center;margin:-17px 0 0 -16px;pointer-events:none}
+  .crate .bx{font-size:22px;line-height:1;filter:drop-shadow(0 2px 0 rgba(17,24,39,.6))}
+  .crate em{font-style:normal;font-size:8.5px;font-weight:900;background:var(--line);color:var(--on-line);border-radius:4px;padding:0 4px;margin-top:-2px}
+  .crate.red em{background:var(--red-b)}
+  .crate.red .bx{animation:shake .4s}
+
+  /* cop agent */
+  .cop{position:absolute;z-index:5;left:0;top:0;width:44px;height:44px;pointer-events:none;transition-property:left,top;transition-timing-function:ease-in-out}
+  .cop .body{position:relative;width:44px;height:44px;border-radius:50%;background:var(--t-blue);border:2.5px solid var(--line);display:grid;place-items:center;font-size:24px;box-shadow:0 3px 0 var(--line)}
+  .cop .tag{position:absolute;top:-9px;right:-12px;font-size:8.5px;font-weight:900;background:var(--line);color:var(--on-line);border-radius:5px;padding:1px 4px;letter-spacing:.05em}
+  .cop.walk .body{animation:walk .22s ease-in-out infinite alternate}
+  @keyframes walk{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-5px) rotate(7deg)}}
+  .cop .beam{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;display:none;z-index:-1;
+    background:conic-gradient(from 0deg,rgba(214,31,208,.45),rgba(214,31,208,0) 70deg,transparent 360deg);animation:spin 1s linear infinite}
+  .cop.scan .beam{display:block}
+  .cop.alarm .body{background:var(--red);animation:ffblink .35s infinite}
+  .cop .bubble{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);width:max-content;max-width:250px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:5px 9px;font-size:11px;font-weight:700;line-height:1.3;box-shadow:0 3px 0 var(--line);opacity:0;transition:opacity .25s}
+  .cop.talk .bubble{opacity:1}
+  .cop .bubble.l{left:auto;right:-6px;transform:none}
+  .cop .bubble.r{left:-6px;transform:none}
+  .cop .bubble.below{bottom:auto;top:52px}
+  .cop .bubble[data-tone=ok]{background:var(--t-green)}
+  .cop .bubble[data-tone=bad]{background:var(--red)}
+  .cop .bubble[data-tone=warn]{background:var(--t-yellow)}
+  .cop .bubble[data-tone=info]{background:var(--t-pink)}
+
+  .ff-side{border-left:2.5px solid var(--line);background:var(--card);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .agent{border:2.5px solid var(--line);border-radius:14px;padding:11px;background:var(--t-pink)}
+  .agent .top{display:flex;gap:10px;align-items:center}
+  .agent .big{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:var(--blue);border:2.5px solid var(--line)}
+  .agent .nm{font-weight:800;font-size:14px}
+  .agent .pt{font-size:11px;color:var(--lav-b);font-weight:700}
+  .agent .stp{margin-top:8px;font-size:12.5px;font-weight:800;color:var(--magenta)}
+  .agent .au{margin-top:4px;font-size:11.5px;color:var(--ink2);line-height:1.45}
+  .agent .think{margin-top:6px;font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .agent .think i{width:6px;height:6px;border-radius:50%;background:var(--magenta);display:inline-block;animation:ffblink 1s infinite}
+  .agent .think i:nth-child(2){animation-delay:.2s}.agent .think i:nth-child(3){animation-delay:.4s}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .stat{border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card)}
+  .stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+  .stat small{font-size:10.5px;color:var(--muted)}
+  .stat.g{background:var(--t-green)}.stat.b{background:var(--t-blue)}.stat.p{background:var(--t-orange)}.stat.r{background:var(--red)}.stat.y{background:var(--t-yellow)}
+  .stat.c{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--t-blue)}
+  .stat.c .ce{font-size:24px}
+  .prog{height:10px;background:var(--t-slate2);border:2px solid var(--line);border-radius:99px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint-b),var(--magenta));transition:width .4s}
+  .prog-l{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
+  .fleg{font-size:11px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .fleg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid var(--line);margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+  .ff-con{border-top:2.5px solid var(--line);background:var(--card);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;overflow:auto;padding:7px 14px;line-height:1.6}
+  .ff-con .ln{white-space:pre-wrap}
+  .ff-con .t{color:var(--dim)}
+  .ff-con .ag{color:var(--lav-b);font-weight:700}
+  .ff-con .ag.cp{color:var(--tx-blue)}
+  .ff-con .ok{color:var(--tx-green)}.ff-con .err{color:var(--tx-red);font-weight:700}.ff-con .fix{color:var(--tx-amber);font-weight:600}.ff-con .sys{color:var(--tx-blue)}
+  .ff-con .cur{background:var(--t-pink)}
+  .ff-con .cur::after{content:"▋";color:var(--magenta);animation:ffblink 1s infinite;margin-left:3px}
+
+  @media (max-width:1000px){ .ff-main{grid-template-columns:1fr} .ff-side{display:none} .ff{grid-template-rows:auto 1fr 110px} }
+  @media (max-height:820px){
+    .ff{grid-template-rows:auto 1fr 92px}
+    .ff-wrap{padding:8px 12px}
+    .ff-lanes{gap:6px;min-height:0}
+    .lane{min-height:0;flex:1 0 auto}
+    .belt{padding:6px 60px 13px}
+    .fn{padding:4px 8px}
+    .fn span{font-size:10px}
+    .station .bot{width:36px;height:36px;font-size:19px}
+    .ff-side{gap:7px;padding:10px}
+    .agent .au{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  }
+  .ff.paused .belt::after, .ff.paused .bot, .ff.paused .gear, .ff.paused .cop .body, .ff.paused .cop .beam{animation-play-state:paused!important}
+
+  /* ---------- theme switch + vibe ---------- */
+  body{transition:background-color .4s,color .4s}
+  .card,.step,.lane,.fn,.ib,.btn,.ffb,.stat,.agent,.tabs,.tabs button,.ff-top,.ff-side,.ff-con{transition:background-color .4s,border-color .4s,color .4s,box-shadow .3s,transform .2s}
+  .theme{font:inherit;font-weight:800;font-size:13px;border:2.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px 6px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .theme .knob{position:relative;width:40px;height:22px;border-radius:99px;background:var(--t-slate2);border:2px solid var(--line)}
+  .theme .knob::after{content:"☀️";position:absolute;top:-1px;left:-1px;width:20px;height:20px;border-radius:50%;background:#fde68a;display:grid;place-items:center;font-size:11px;transition:left .3s,background .3s}
+  body.dark .theme .knob::after{content:"🌙";left:17px;background:#26272d}
+  h1 .hl{background:linear-gradient(90deg,#d61fd0,#7c3aed,#d61fd0);background-size:200% 100%;animation:shimmer 6s linear infinite}
+  @keyframes shimmer{to{background-position:200% 0}}
+  body.dark{background:
+      radial-gradient(900px 520px at 8% -8%,rgba(214,31,208,.08),transparent 60%),
+      radial-gradient(820px 520px at 100% 0%,rgba(124,58,237,.06),transparent 60%),var(--bg);background-attachment:fixed}
+  body.dark .ff{background:
+      radial-gradient(900px 520px at 5% -10%,rgba(214,31,208,.06),transparent 60%),var(--bg)}
+  body.dark .card,body.dark .lane,body.dark .ib,body.dark .stat,body.dark .agent{box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  body.dark .step.live,body.dark .fn.run{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--magenta),var(--glow)}
+  body.dark .lane.act,body.dark .row.current > .card{box-shadow:0 0 0 3px var(--magenta),var(--glow)}
+  body.dark .lane.stopped{box-shadow:0 0 0 3px var(--red-b),0 0 26px rgba(248,113,113,.45)}
+  body.dark .pipe .p.active .c{box-shadow:0 0 0 6px rgba(52,211,153,.25),0 0 22px rgba(52,211,153,.5)}
+  body.dark .arrow.flowing,body.dark .lk.on{filter:drop-shadow(0 0 4px rgba(240,76,233,.8))}
+  body.dark .lk.ok{filter:drop-shadow(0 0 3px rgba(34,197,94,.6))}
+  body.dark .pipe .rail .dot{box-shadow:0 0 14px var(--magenta)}
+  body.dark .crate .bx{filter:drop-shadow(0 0 8px rgba(251,191,36,.7))}
+  body.dark .cop .body{box-shadow:0 3px 0 var(--line),0 0 18px rgba(96,165,250,.45)}
+  body.dark .station .bot{box-shadow:0 0 14px rgba(96,165,250,.35)}
+  body.dark .lane.act .bot{box-shadow:0 0 18px rgba(52,211,153,.6)}
+  body.dark .ff-lanes{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px)}
+  body.dark .detail code{background:rgba(255,255,255,.08)}
+  body.dark .fn .n,body.dark .step .num{background:#2a2c33}
+  body.dark .theme{box-shadow:0 0 16px rgba(167,139,250,.35)}
+  body.dark .cop .bubble{background:#18191d;color:var(--ink)}
+  body.dark .cop .bubble[data-tone=ok]{background:#0f3a2a}
+  body.dark .cop .bubble[data-tone=bad]{background:#4a1620}
+  body.dark .cop .bubble[data-tone=warn]{background:#43350c}
+  body.dark .cop .bubble[data-tone=info]{background:#3b1749}
+
+  /* =================== FACTORY TOUR · ONE FACTORY · 3D =================== */
+  @property --wh{syntax:'<length>';inherits:true;initial-value:104px}
+  :root{--yard:#dfe5ea;--road:#4b5563;--hallfloor:#f1f5f9;--apron:#cbd5e1;--sky:#e0f2fe;--sea1:#7dd3fc;--sea2:#38bdf8;--wall:#e2e8f0;--roof:#94a3b8}
+  body.dark{--yard:#101114;--road:#24262c;--hallfloor:#17181c;--apron:#1d1f24;--sky:#0b0c10;--sea1:#0c4a6e;--sea2:#075985;--wall:#2a2c33;--roof:#34363d}
+  .ft{position:fixed;inset:0;z-index:1001;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--ink);font-family:inherit}
+  .ft[hidden]{display:none}
+  .ft-scene{position:relative;overflow:hidden;perspective:2800px;background:linear-gradient(180deg,var(--sky) 0%,var(--bg) 80%)}
+  body.dark .ft-scene{background:radial-gradient(900px 500px at 15% -10%,rgba(214,31,208,.07),transparent 60%),linear-gradient(180deg,#0b0c10,#050506)}
+  .ft-world{position:absolute;left:50%;top:50%;width:1300px;height:900px;margin:-450px 0 0 -650px;transform-style:preserve-3d;transform-origin:50% 50%;
+    background-color:var(--yard);border:3px solid var(--line);border-radius:30px;
+    background-image:linear-gradient(rgba(0,0,0,.045) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.045) 2px,transparent 2px);background-size:50px 50px}
+  body.dark .ft-world{background-image:linear-gradient(rgba(255,255,255,.03) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.03) 2px,transparent 2px)}
+  .flat{position:absolute;transform:translateZ(1px)}
+  .hallfloor{background-color:var(--hallfloor);border:3px solid var(--line);background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:40px 40px}
+  .apron{background:var(--apron);border-top:3px solid var(--line)}
+  .yardroad{background:var(--road);border-radius:6px}
+  .yardroad::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,#f8fafc 0 16px,transparent 16px 32px);opacity:.75}
+  .sea{position:absolute;left:0;top:800px;width:1300px;height:100px;border-radius:0 0 27px 27px;border-top:3px solid var(--line);transform:translateZ(1px);
+    background:repeating-linear-gradient(90deg,var(--sea1) 0 34px,var(--sea2) 34px 68px);animation:waves 3s linear infinite}
+  @keyframes waves{to{background-position:68px 0}}
+  .ft-road{position:absolute;left:0;top:0;overflow:visible;transform:translateZ(2px);pointer-events:none}
+  .ft-road .rp{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:4 10;opacity:.35}
+  .ft-road .rt{fill:none;stroke:var(--magenta);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(214,31,208,.6))}
+
+  /* sections (clickable floor zones) */
+  .zone{position:absolute;transform:translateZ(2px);border:3px dashed color-mix(in srgb,var(--zc) 70%,#000);background:color-mix(in srgb,var(--zc) 22%,transparent);border-radius:12px;cursor:pointer;transition:background .3s,box-shadow .3s,border-color .3s}
+  .zone:hover{background:color-mix(in srgb,var(--zc) 42%,transparent)}
+  .zone.active,.zone.sel{border-style:solid;border-color:var(--magenta);background:color-mix(in srgb,var(--zc) 40%,transparent);box-shadow:inset 0 0 0 3px var(--magenta),0 0 34px rgba(214,31,208,.45)}
+  .zone.done{border-style:solid;border-color:var(--ok)}
+  .ft-world:not(.inside) .zone{pointer-events:none}
+
+  /* 3D boxes */
+  .bx{position:absolute;transform-style:preserve-3d;--c:var(--bc)}
+  .fc{position:absolute;left:0;top:0;border:2px solid var(--line);transition:background-color .6s,opacity .8s}
+  .fc.top{background-color:var(--c)}
+  .fc.fr{background-color:color-mix(in srgb,var(--c) 84%,#000);transform-origin:50% 100%;transform:rotateX(-90deg)}
+  .fc.bk{background-color:color-mix(in srgb,var(--c) 64%,#000);transform-origin:50% 100%;transform:rotateX(-90deg)}
+  .fc.rt{background-color:color-mix(in srgb,var(--c) 66%,#000);transform-origin:100% 50%;transform:rotateY(90deg)}
+  .fc.lf{background-color:color-mix(in srgb,var(--c) 74%,#000);transform-origin:100% 50%;transform:rotateY(90deg)}
+  .bx.wall .fc.fr::before,.bx.wall .fc.lf::before,.bx.wall .fc.bk::before,.bx.wall .fc.rt::before{content:"";position:absolute;inset:14px 14px 22px;
+    background:repeating-linear-gradient(90deg,rgba(186,230,253,.75) 0 16px,transparent 16px 34px);
+    -webkit-mask-image:repeating-linear-gradient(0deg,transparent 0 9px,#000 9px 22px);mask-image:repeating-linear-gradient(0deg,transparent 0 9px,#000 9px 22px);transition:opacity .6s}
+  .ft-world.inside .bx.near .fc::before{opacity:0}
+  .bx.near{--wh:104px;transition:--wh 1.3s cubic-bezier(.4,0,.2,1)}
+  .ft-world.inside .bx.near{--wh:12px}
+  .bx.glass .fc{background-color:rgba(186,230,253,.22)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+  body.dark .bx.glass .fc{background-color:rgba(125,211,252,.10)!important}
+  .fc.t-belt{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 6px,transparent 6px 14px);background-size:14px 100%}
+  .bx.on .fc.t-belt{animation:beltx .5s linear infinite}
+  @keyframes beltx{to{background-position:14px 0}}
+  .fc.t-water{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 14px);background-size:20px 20px}
+  .bx.on .fc.t-water{animation:waterx 1s linear infinite}
+  @keyframes waterx{to{background-position:20px 0}}
+  .fc.t-roller{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 4px,transparent 4px 10px)}
+  .bx.on .fc.t-roller{animation:rollx .4s linear infinite}
+  @keyframes rollx{to{background-position:0 10px}}
+  .fc.t-frost{background-image:radial-gradient(circle,rgba(255,255,255,.95) 1.5px,transparent 2px);background-size:9px 9px}
+  .bx.rack .fc.fr,.bx.rack .fc.lf,.bx.rack .fc.rt,.bx.rack .fc.bk{background-image:repeating-linear-gradient(0deg,transparent 0 14px,rgba(15,23,42,.55) 14px 17px),repeating-linear-gradient(90deg,#d6a26b 0 18px,#b7834e 18px 20px)}
+  .bx.carton .fc{background-image:linear-gradient(90deg,transparent 45%,rgba(120,72,20,.45) 45% 55%,transparent 55%)}
+  .bx.cont .fc.fr,.bx.cont .fc.lf,.bx.cont .fc.bk,.bx.cont .fc.rt{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 3px,transparent 3px 9px)}
+  .bx.on{filter:none}
+  .roof{position:absolute;transform:translateZ(108px);border:3px solid var(--line);border-radius:6px;transition:opacity 1s,transform 1.3s cubic-bezier(.4,0,.2,1);cursor:pointer;
+    background:repeating-linear-gradient(90deg,var(--roof) 0 16px,color-mix(in srgb,var(--roof) 80%,#000) 16px 19px);display:grid;place-items:center}
+  .roof span{font-size:44px;font-weight:900;letter-spacing:.12em;color:rgba(255,255,255,.85);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .ft-world.inside .roof{opacity:0;transform:translateZ(300px);pointer-events:none}
+  .rdoor{transition:opacity .8s}
+  .rdoor.open .fc{opacity:0}
+
+  /* billboards always face the camera */
+  .bb{position:absolute;width:0;height:0;transform-style:preserve-3d;transform:translateZ(var(--z,0px)) rotateZ(45deg) rotateX(-60deg);pointer-events:none}
+  .bbi{position:absolute;left:0;bottom:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
+  .bb.inn{transition:opacity .6s}
+  .ft-world:not(.inside) .bb.inn{opacity:0}
+  .ft-world.inside .bb.out{opacity:0}
+  .bb.out{transition:opacity .6s}
+  .sign{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:3px 9px;font-size:12px;font-weight:800;box-shadow:0 3px 0 var(--line);transition:background .4s,color .4s}
+  .sign span{font-size:17px}
+  .sign small{font-size:9.5px;color:var(--magenta);font-weight:900}
+  .bb.zs .bbi{pointer-events:auto;cursor:pointer}
+  .bb.zs.on .sign{background:var(--magenta);color:#fff;animation:bob 1s ease-in-out infinite alternate}
+  .bb.zs.on .sign small{color:#fff}
+  .bb.zs.fin .sign{background:var(--t-green)}
+  .bigsign .sign{font-size:15px;padding:5px 12px;background:var(--line);color:#fff}
+  @keyframes bob{to{transform:translateY(-6px)}}
+  .mtag{font-size:9.5px;font-weight:800;background:var(--card-a);border:1.5px solid var(--line);border-radius:6px;padding:0 5px;color:var(--ink2)}
+  .fe{display:inline-block;font-size:20px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+  .fe.big{font-size:30px}
+  .bb.on .fe.act{animation:work .35s ease-in-out infinite alternate}
+  .disp{font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:800;background:#0f172a;color:#4ade80;border:2px solid var(--line);border-radius:5px;padding:1px 5px}
+  .tree{font-size:28px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+  .mist{font-size:14px;opacity:0}
+  .bb.on .mist{animation:mist 1.6s ease-out infinite}
+  @keyframes mist{0%{opacity:.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-22px)}}
+  .truck .tk{display:inline-block;font-size:38px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));transform:scaleX(-1)}
+  .truck.move .tk{animation:bumpx .22s ease-in-out infinite alternate}
+  @keyframes bumpx{to{translate:0 -3px}}
+  .truck em,.cargo em{display:block;margin-top:-4px;font-style:normal;font-size:10px;font-weight:900;background:var(--line);color:#fff;border-radius:6px;padding:1px 6px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .cargo .ck{display:inline-block;font-size:26px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+  .cargo.move .ck{animation:bumpx .25s ease-in-out infinite alternate}
+  body.dark .truck .tk,body.dark .cargo .ck{filter:drop-shadow(0 0 10px rgba(251,191,36,.6))}
+  .gpost .gb{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;opacity:0;transition:opacity .3s;box-shadow:0 2px 0 var(--line)}
+  .gpost.talk .gb{opacity:1}
+  .gpost.ok .gb{background:var(--t-green)}
+  .gpost.scan .fe{animation:ffblink .3s infinite}
+  .lab{position:relative}
+  .lab .box{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:18px;opacity:0;transition:opacity .2s}
+  .lab.carry .box{opacity:1}
+  .lab.walk .fe{animation:walkx .22s ease-in-out infinite alternate}
+  @keyframes walkx{from{transform:rotate(-8deg)}to{transform:translateY(-3px) rotate(8deg)}}
+  .shipg{position:absolute;transform-style:preserve-3d}
+  .shipg.bob{animation:shipbob 2.4s ease-in-out infinite alternate}
+  @keyframes shipbob{to{transform:translateZ(3px)}}
+  .horn{font-size:22px;opacity:0}
+  .horn.on{animation:hornx 1.4s ease-out 2}
+  @keyframes hornx{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.4) translateY(-14px)}}
+
+  /* HUD, popup, timeline */
+  .ft-hud{position:absolute;left:16px;top:14px;z-index:5;width:250px;background:var(--card-a);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 4px 0 var(--line);font-size:12px}
+  .ft-hud .ht{font-weight:900;font-size:13px;display:flex;align-items:center;gap:6px}
+  .ft-hud .now{margin-top:6px;font-weight:800;color:var(--magenta)}
+  .ft-hud .cg{margin-top:4px;color:var(--muted)}
+  .ft-hud .hs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .ft-hud .hs div{border:2px solid var(--line);border-radius:9px;padding:4px 7px;background:var(--card)}
+  .ft-hud .hs b{display:block;font-size:16px}
+  .ft-hud .hs small{font-size:10px;color:var(--muted)}
+  .ft-hud .hint{margin-top:8px;font-size:11px;color:var(--muted);border-top:1.5px dashed var(--t-slate3);padding-top:6px}
+  .ft-pop{position:absolute;right:18px;top:14px;z-index:6;width:min(400px,42vw);max-height:calc(100% - 28px);overflow:auto;background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:14px;
+    box-shadow:0 6px 0 var(--line),0 24px 50px rgba(0,0,0,.2);opacity:0;transform:translateX(40px) scale(.92);pointer-events:none;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+  .ft-pop.show{opacity:1;transform:none;pointer-events:auto}
+  body.dark .ft-pop{box-shadow:0 6px 0 var(--line),0 0 40px rgba(214,31,208,.18)}
+  .ft-pop .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;cursor:pointer}
+  .ph{display:flex;gap:12px;align-items:center;padding-right:26px}
+  .ph .pic{flex:0 0 auto;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--pc);border:2.5px solid var(--line);animation:bob .9s ease-in-out infinite alternate}
+  .ph small{display:block;font-size:10.5px;font-weight:900;color:var(--magenta);letter-spacing:.08em}
+  .ph b{display:block;font-size:17px;line-height:1.2}
+  .agchip{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;background:var(--lav);border:1.5px solid var(--line);border-radius:99px;padding:1px 8px}
+  .pstate{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
+  .pstate.ok{color:var(--tx-green)}
+  .pbar{margin-top:10px;height:9px;border:2px solid var(--line);border-radius:99px;background:var(--t-slate2);overflow:hidden}
+  .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint-b),var(--magenta));transition:width .4s}
+  .psteps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .ps{position:relative;display:grid;grid-template-columns:24px 24px 1fr 24px;gap:8px;align-items:center;border:2px solid var(--line);border-radius:11px;padding:7px 9px;background:var(--t-slate);animation:slidein .5s cubic-bezier(.2,1.25,.4,1) both}
+  .ps .n{width:22px;height:22px;border-radius:50%;background:var(--line);color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
+  .ps .pe{font-size:19px}
+  .ps b{display:block;font-size:12.5px;line-height:1.2}
+  .ps span{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+  .ps .st{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
+  .ps.idle .st{border:2px dashed var(--t-slate3)}
+  .ps.run{background:var(--t-pink);box-shadow:0 0 0 3px var(--magenta)}
+  .ps.run .st{border:3px solid var(--t-slate3);border-top-color:var(--magenta);animation:spin .8s linear infinite}
+  .ps.ok{background:var(--t-green)} .ps.ok .st{background:var(--ok)} .ps.ok .st::after{content:"✓"}
+  .ps.bad{background:var(--red);animation:shake .45s} .ps.bad .st{background:var(--red-b)} .ps.bad .st::after{content:"✕"}
+  .ps .msg{grid-column:1/-1;font-size:11.5px;font-weight:700;line-height:1.35}
+  .ps .msg.e{color:var(--tx-red)} .ps .msg.f{color:var(--tx-amber)}
+  .ps .msg.l{font-family:ui-monospace,Menlo,monospace;font-weight:500;font-size:10.5px;color:var(--ink2)}
+  @keyframes slidein{from{opacity:0;transform:translateX(26px) scale(.95)}to{opacity:1;transform:none}}
+  .plog{margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;background:var(--t-slate);border:2px dashed var(--t-slate3);border-radius:9px;padding:6px 8px;color:var(--ink2);min-height:34px}
+  .plog::before{content:"🤖 "}
+  .pguard{margin-top:10px;font-size:11.5px;border:2px solid var(--red-b);background:var(--t-red);border-radius:10px;padding:7px 9px;line-height:1.4}
+  .pout{margin-top:10px;border:2.5px dashed var(--ok);border-radius:11px;padding:8px 10px;background:var(--t-green);font-weight:800;font-size:13px;display:none;animation:slidein .5s cubic-bezier(.2,1.25,.4,1)}
+  .pout.show{display:block}
+  .pout small{display:block;font-weight:600;font-size:11px;color:var(--muted)}
+  .loadc{margin-top:10px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
+  .loadc small{font-size:11px;font-weight:700;color:var(--muted)}
+  .chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:10px}
+  .chain span{font-size:11px;font-weight:800;border:2px solid var(--line);border-radius:8px;padding:2px 7px;background:var(--t-slate);animation:slidein .5s both}
+  .chain i{font-style:normal;color:var(--muted)}
+  .ft-tl{position:relative;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 14px;border-top:2.5px solid var(--line);background:var(--card)}
+  .ft-tl::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(-45deg,#fbbf24 0 10px,#111827 10px 20px)}
+  .chip{display:flex;align-items:center;gap:7px;border:2px solid var(--line);border-radius:12px;padding:5px 10px 5px 5px;background:var(--card);font-weight:800;font-size:12px;opacity:.55;transition:all .35s;cursor:pointer}
+  .chip:hover{opacity:.9}
+  .chip .ci{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--pc);border:2px solid var(--line)}
+  .chip .lk{font-size:11px}
+  .chip.active{opacity:1;background:var(--t-pink);box-shadow:0 0 0 3px var(--magenta);transform:translateY(-2px)}
+  .chip.done{opacity:1;background:var(--t-green)}
+  .chip.done .lk::after{content:"✓";color:var(--ok);font-weight:900}
+  .tl-ar{color:var(--muted);font-weight:900}
+  .cf{position:absolute;top:-20px;width:9px;height:14px;z-index:7;border-radius:2px;animation:fall linear forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .ft.paused *{animation-play-state:paused!important}
+  @media (max-width:900px){ .ft-hud{display:none} .ft-pop{width:calc(100% - 36px);top:auto;bottom:14px;max-height:55%} }
+
+  /* =================== LIVE AGENT RUN · ROOMY LAYOUT =================== */
+  .ff{grid-template-rows:auto 1fr}
+  .ff-main{grid-template-columns:1fr 310px}
+  .ff-wrap{padding:16px 18px;scroll-behavior:smooth}
+  .ff-lanes{height:auto;min-height:100%;min-width:880px;gap:14px;padding:14px}
+  .lane{flex:1 0 auto;min-height:98px;grid-template-columns:168px 1fr}
+  .station{padding:10px 12px;gap:10px}
+  .sinfo b{font-size:12px;white-space:normal;line-height:1.2}
+  .sinfo .st{white-space:normal}
+  .belt{padding:14px 46px 24px;gap:20px;justify-content:space-between}
+  .belt::after{bottom:8px}
+  .fn{flex:1 1 0;min-width:0;max-width:210px;grid-template-columns:30px 1fr;gap:8px;align-items:center;padding:9px 10px;border-radius:12px}
+  .fn .em{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:var(--card-a);border:1.5px solid var(--line)}
+  .fn b{font-size:11.5px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:none;overflow-wrap:normal}
+  .fn span{display:block;margin-top:2px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cop .bubble{max-width:230px}
+  .ff-side{gap:12px;padding:14px}
+  .ff-side .sh{margin:2px 0 -4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .stats{grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat{padding:6px 8px}
+  .stat b{font-size:17px}
+  .stat small{display:block;font-size:10px;line-height:1.2}
+  .ff-con{flex:1 1 auto;min-height:170px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;line-height:1.5;background:var(--t-slate)}
+  .ff-con .ln{padding:2px 0;border-bottom:1px dashed var(--t-slate2)}
+  @media (max-height:820px){
+    .ff{grid-template-rows:auto 1fr}
+    .ff-lanes{gap:10px;min-height:100%}
+    .lane{min-height:86px;flex:1 0 auto}
+    .belt{padding:10px 46px 22px}
+    .fn{padding:7px 9px}
+  }
+  @media (max-width:1000px){
+    .ff{grid-template-rows:auto 1fr}
+    .ff-main{grid-template-columns:1fr;grid-template-rows:1fr 42vh}
+    .ff-side{display:flex;border-left:0;border-top:2.5px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+<script>
+  // apply the saved theme before first paint (no light flash)
+  try{ const t = localStorage.getItem("shrimpTheme");
+       if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.body.classList.add("dark"); }catch(e){}
+</script>
+<div class="wrap">
+
+  <header>
+    <div class="bar"></div>
+    <h1>Shrimp &amp; Fish <span class="hl">Factory Management</span> System</h1>
+    <div class="brand"><span>🦐</span>Agentic Automation Flow</div>
+    <button class="theme" data-theme aria-label="Switch dark / light mode"><span class="knob"></span><span class="lbl">Dark mode</span></button>
+  </header>
+  <p class="sub">From pond to buyer: how the system checks, decides, and acts by itself at each stage. Click any numbered step to see what happens automatically, or press <b>✗ Wrong input</b> to see what the system blocks.</p>
+
+  <div class="viewbar">
+    <div class="tabs" role="tablist">
+      <button class="on" role="tab" aria-selected="true">📖 Stage Explorer <small>stage by stage · details</small></button>
+      <button role="tab" id="openFF">⚡ Live Agent Run <small>all steps · one screen</small></button>
+      <button role="tab" id="openFT">🏭 Factory Tour <small>3D · process by process</small></button>
+    </div>
+    <p>Stage Explorer explains each stage · Live Agent Run plays every step on one screen · Factory Tour walks the 3D factory from gate to final invoice.</p>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" id="playAll">▶ Auto-play full pipeline</button>
+    <button class="btn danger" id="mistakeAll">✗ Simulate mistakes everywhere</button>
+    <button class="btn" id="reset">↺ Reset</button>
+    <div class="legend">
+      <span><i style="background:var(--mint)"></i>User action</span>
+      <span><i style="background:var(--blue)"></i>Auto decision</span>
+      <span><i style="background:var(--peach)"></i>Auto-created record</span>
+      <span><i style="background:var(--lav)"></i>Approval gate</span>
+      <span><i style="background:var(--red)"></i>Blocked / guard</span>
+    </div>
+  </div>
+
+  <div class="sentinel" id="sentinel"></div>
+  <section class="pipeline card" id="pipeline" aria-label="End-to-end pipeline">
+    <h3>End-to-end pipeline · click a stage to jump <span class="now" id="pnow">01 · RM Receive</span></h3>
+    <div class="pipe" id="pipe"><div class="rail"><div class="fill" id="pfill"></div><div class="dot" id="pdot"></div></div></div>
+  </section>
+
+  <main id="rows"></main>
+
+  <section class="impact">
+    <h2>📈 How this automation helps the business</h2>
+    <p>Every automatic step replaces manual work, a spreadsheet, or a phone call, and every guard stops a costly mistake before it reaches money or stock.</p>
+    <div class="grid" id="impact"></div>
+  </section>
+
+  <footer>Each rule shown here is taken from the Shrimp &amp; Fish Factory Management System backend: QC matrix, GRN and bill automation, approval workflow, LIFO and FIFO stock engines, dashboard alerts, and the audit log.</footer>
+</div>
+
+<!-- =================== FACTORY TOUR · ONE FACTORY · 3D =================== -->
+<div class="ft" id="ft" hidden role="dialog" aria-label="Factory Tour">
+  <div class="ff-top">
+    <div class="ff-title"><div class="lg">🏭</div><div><b>Factory Tour</b><small>outside the gate → inside the plant → shipped</small></div></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="ftToExplorer">📖 Stage Explorer</button>
+      <button role="tab" id="ftToLive">⚡ Live Agent Run</button>
+      <button class="on" role="tab" aria-selected="true">🏭 Factory Tour</button>
+    </div>
+    <div class="ff-ctrl">
+      <button class="ffb go" id="ftRun">▶ Start tour</button>
+      <button class="ffb bad" id="ftBad">✗ With mistakes</button>
+      <button class="ffb" id="ftEnter">🚪 Enter factory</button>
+      <button class="ffb" id="ftPause">❚❚ Pause</button>
+      <button class="ffb" id="ftReset">↺ Reset</button>
+      <button class="theme" data-theme aria-label="Switch dark / light mode"><span class="knob"></span><span class="lbl">Dark mode</span></button>
+      <label class="ffs">Speed <select id="ftSpeed"><option value="1.7">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option><option value="0.25">4×</option></select></label>
+    </div>
+  </div>
+  <div class="ft-scene" id="ftScene">
+    <div class="ft-world" id="ftWorld"></div>
+    <div class="ft-hud" id="ftHud"></div>
+    <div class="ft-pop" id="ftPop" aria-live="polite"></div>
+  </div>
+  <div class="ft-tl" id="ftTl"></div>
+</div>
+
+<!-- =================== LIVE AGENT RUN · ONE SCREEN =================== -->
+<div class="ff" id="ff" hidden role="dialog" aria-label="Live Agent Run">
+  <div class="ff-top">
+    <div class="ff-title"><div class="lg">🏭</div><div><b>Live Agent Run</b><small id="ffSub">7 agents · one screen</small></div></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="ffClose">📖 Stage Explorer</button>
+      <button class="on" role="tab" aria-selected="true">⚡ Live Agent Run</button>
+      <button role="tab" id="ffToTour">🏭 Factory Tour</button>
+    </div>
+    <div class="ff-ctrl">
+      <button class="ffb go" id="ffRun">▶ Run full flow</button>
+      <button class="ffb bad" id="ffBad">✗ With mistakes</button>
+      <button class="ffb" id="ffPause">❚❚ Pause</button>
+      <button class="ffb" id="ffReset">↺ Reset</button>
+      <button class="theme" data-theme aria-label="Switch dark / light mode"><span class="knob"></span><span class="lbl">Dark mode</span></button>
+      <label class="ffs">Speed <select id="ffSpeed"><option value="1.7">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option><option value="0.25">4×</option></select></label>
+    </div>
+  </div>
+  <div class="ff-main">
+    <div class="ff-wrap"><div class="ff-lanes" id="ffLanes"><svg class="ff-svg" id="ffSvg"></svg>
+      <div class="crate" id="crate"><span class="bx">📦</span><em>B042</em></div>
+      <div class="cop" id="cop"><div class="beam"></div><div class="body">👮<span class="tag">COP</span></div><div class="bubble"></div></div>
+    </div></div>
+    <aside class="ff-side">
+      <div class="agent" id="ffAgent"></div>
+      <div>
+        <div class="prog-l"><span>Flow progress</span><span id="ffPct">0%</span></div>
+        <div class="prog"><i id="ffProg"></i></div>
+      </div>
+      <div class="stats">
+        <div class="stat g"><b id="sSteps">0</b><small>Steps completed</small></div>
+        <div class="stat b"><b id="sChecks">0</b><small>Checks & decisions passed</small></div>
+        <div class="stat p"><b id="sRecords">0</b><small>Records auto-created</small></div>
+        <div class="stat r"><b id="sCaught">0</b><small>Mistakes caught</small></div>
+        <div class="stat y"><b id="sRetry">0</b><small>Fixed & retried / healed</small></div>
+        <div class="stat"><b id="sTime">0.0s</b><small>Run time</small></div>
+        <div class="stat c"><span class="ce">👮</span><div><b id="sCop">0</b><small>Hand-offs inspected by the cop agent</small></div></div>
+      </div>
+      <div class="fleg">
+        <span style="--c:#34d399">User action</span><span style="--c:#60a5fa">Auto decision</span>
+        <span style="--c:#f59e0b">Auto record</span><span style="--c:#a78bfa">Approval gate</span>
+        <span style="--c:var(--pink)">Alert</span><span style="--c:var(--red)">Blocked → retry</span>
+      </div>
+      <h5 class="sh">🖥 Agent console</h5>
+      <div class="ff-con" id="ffCon" aria-live="polite"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DATA: each stage mirrors real backend behaviour
+   ===================================================================== */
+const STAGES = [
+{
+  id:"receive", no:"STAGE 01", title:"Raw Material Receive", pattern:"Self-check (Reflection)",
+  icon:"🚚", iconBg:"var(--mint)", short:"RM Receive",
+  desc:"The system checks the gate entry against itself before saving: totals, commission and QC type must agree.",
+  biz:["Batch numbers are generated automatically, so no duplicate or missing batches","Weight mistakes are caught at the gate, not at billing","Supplier commission rules are enforced every time"],
+  steps:[
+    {e:"🧑‍🌾",t:"Gate entry",s:"Supplier, date, sampling + hand-grade items",c:"mint",
+     d:{Trigger:"Receiving officer submits the RM Receive form.",Auto:"Nothing is saved yet. The data goes to the validator first."}},
+    {e:"🧮",t:"Self-check totals",s:"Σ items = header kg?",c:"blue",
+     d:{Trigger:"Serializer validation.",Auto:"Adds up every sampling and hand-grade item and compares the sums with the header totals (tolerance 0.01 kg). Commission is checked too: percentage ≤ 100%, amount ≥ 0, and QC type must be active."}},
+    {e:"🏷️",t:"Auto batch no.",s:"B001, B002 … + total RM",c:"peach",
+     d:{Trigger:"Model save().",Auto:"<code>total_rm = sampling + hand grade</code> is calculated and a sequential batch number <code>B###</code> is assigned. Nobody types it by hand."}},
+    {e:"📤",t:"Ready for QC",s:"Goes to the QC queue",c:"mint",
+     d:{Trigger:"A QC record is created for this receive.",Auto:"<code>sent_to_qc = 1</code> is set and a QC approval request is opened, with a snapshot of the current approvers."}}
+  ],
+  wrong:{at:1, trigger:"Header says 500 kg sampling, but the items add up to 480 kg.",
+    error:"Total sampling kg (500) does not match sum of individual items (480)",
+    guard:"The record is never saved. The officer fixes the line items and submits again (back to step ①)."}
+},
+{
+  id:"qc", no:"STAGE 02", title:"QC Matrix Decision", pattern:"Reason & Act",
+  icon:"🔬", iconBg:"var(--blue)", short:"QC Check",
+  desc:"The system reasons over the QC matrix scores and acts on the result: reject, accept with conditions, or accept.",
+  biz:["Quality decisions follow one rule, not one person's mood","Bad shrimp is refused before it is paid for","Every score is stored for supplier grading"],
+  steps:[
+    {e:"📝",t:"Enter scores",s:"Each sub-parameter, min–max",c:"mint",
+     d:{Trigger:"QC officer opens the QC record and scores the parameters for this receive's QC type.",Auto:"Each score is checked against that sub-parameter's <code>min_value</code> and <code>max_value</code>. Scores are required if the QC type has a matrix."}},
+    {e:"🧠",t:"Reason: average",s:"avg of submitted scores",c:"blue",
+     d:{Trigger:"Approve action.",Auto:"Calculates the average score and picks a branch:<br>• <b>&lt; 6</b> → reject and return to the supplier (refund)<br>• <b>6–7</b> → conditional accept (flag saved)<br>• <b>≥ 7</b> → accept"}},
+    {e:"🪜",t:"Multi-level approve",s:"Level 1 → 2 → … → final",c:"lav",
+     d:{Trigger:"Each approver clicks Approve.",Auto:"Checks that this user may act at the current level, using the approver snapshot. If more levels remain, the request moves up a level. Only the last level marks QC as <code>approved</code>."}},
+    {e:"⚡",t:"Act: trigger next",s:"Fires GRN + Bill automation",c:"peach",
+     d:{Trigger:"Final approval.",Auto:"Calls <code>create_inventory_from_qc_approve()</code> and <code>create_or_update_rm_bill_from_qc()</code> (see Stage 03). The action is written to the audit log."}}
+  ],
+  wrong:{at:1, trigger:"Scores average 5.4 (poor freshness and colour).",
+    error:"Average score is below 6. Raw material must be rejected and returned to supplier (refund). Inventory and bill will not be created.",
+    guard:"No stock is added and no bill is made, so the company never pays for rejected material. A user without permission at that level gets 403 instead."}
+},
+{
+  id:"grn", no:"STAGE 03", title:"Auto GRN & RM Bill", pattern:"Tool Use (chain reaction)",
+  icon:"🧾", iconBg:"var(--peach)", short:"GRN + Bill",
+  desc:"One QC approval sets off a chain of tools: stock entry, date-wise bill grouping, commission maths and an approval request.",
+  biz:["No manual GRN or bill typing","One bill per supplier per day, which makes payments easier","Edits to a receive keep stock and bill in sync automatically"],
+  steps:[
+    {e:"✅",t:"QC approved",s:"Event from Stage 02",c:"mint",
+     d:{Trigger:"Final QC approval.",Auto:"Starts the automation. Every step after this is safe to run twice (idempotent)."}},
+    {e:"📦",t:"Create GRN stock",s:"qty = billed + extra kg",c:"peach",
+     d:{Trigger:"<code>create_inventory_from_qc_approve</code>",Auto:"Creates a Receive Inventory (GRN) with one item per raw material and grade. <code>quantity = quantity_kg + extra_qty_kg</code>. If the GRN already exists, it is rebuilt from the latest receive items."}},
+    {e:"🗂️",t:"Group into bill",s:"Same supplier + same date",c:"blue",
+     d:{Trigger:"<code>create_or_update_rm_bill_from_qc</code>",Auto:"Looks for a bill with the same supplier and date. If it finds one, the receive is added as a bill item; if not, a new <b>pending</b> bill is created. Three receives today become one bill with three items."}},
+    {e:"💰",t:"Auto commission",s:"Fixed · % · per-kg",c:"blue",
+     d:{Trigger:"Bill save().",Auto:"Total = items + commission. Fixed adds the amount, percentage takes item total × %, and per-kg takes rate × total RM kg. All recalculated on every save."}},
+    {e:"📨",t:"Approval request",s:"Bill workflow opened",c:"lav",
+     d:{Trigger:"New bill created.",Auto:"An ApprovalRequest (level 1, pending) is attached automatically, and the bill appears in the approvers' queue and on the dashboard alerts."}}
+  ],
+  wrong:{at:1, trigger:"An officer edits a receive item's kg after QC was approved.",
+    error:"No error. A post_save signal picks up the change.",
+    guard:"<code>update_bill_and_inventory_on_receive_item_change</code> recalculates the bill item totals and the matching GRN stock line, so stock and money cannot drift apart."}
+},
+{
+  id:"approve", no:"STAGE 04", title:"Bill Approval & Payment", pattern:"Planning (multi-level)",
+  icon:"🪜", iconBg:"var(--lav)", short:"Approval",
+  desc:"The approval chain is planned in advance (levels and users, fixed in a snapshot), and the system routes each bill through it.",
+  biz:["Clear segregation of duties","Approved bills are locked, so nobody can change them later","Supplier dues are visible at all times"],
+  steps:[
+    {e:"📥",t:"Pending bill",s:"In approver's queue",c:"peach",
+     d:{Trigger:"Bill created in Stage 03.",Auto:"Status is <code>pending</code>, and the dashboard shows the pending count and amount (BDT)."}},
+    {e:"🔐",t:"Permission check",s:"User @ current level?",c:"blue",
+     d:{Trigger:"Approve or reject.",Auto:"Checks that the user is an active ApprovalUser with <code>can_approve</code> at this level. Supplier-wise bulk approve and reject are also available."}},
+    {e:"⏭️",t:"Next level / final",s:"Level++ or approved",c:"lav",
+     d:{Trigger:"Valid approval.",Auto:"Returns “Approved at level N. Moving to level N+1”. On the last level the bill is marked <code>approved</code> with the approver and time recorded."}},
+    {e:"🔒",t:"Lock & pay",s:"Edits blocked · payment due",c:"mint",
+     d:{Trigger:"Approved.",Auto:"Updating or deleting an approved bill is refused. The amount moves to supplier payable, and supplier payment reports (Excel) are built from it."}}
+  ],
+  wrong:{at:1, trigger:"A level-1 user tries to approve a bill waiting at level 2, or edits an approved bill.",
+    error:"403: You do not have permission to approve at this level / 400: Bill is already approved",
+    guard:"The bill stays at its current level, unchanged. Each attempt is refused and recorded."}
+},
+{
+  id:"prod", no:"STAGE 05", title:"Production (LIFO Engine)", pattern:"Planning + Tool Use",
+  icon:"🏭", iconBg:"var(--pink)", short:"Production",
+  desc:"The system plans the raw material needed from yield %, then takes it from stock (newest batch first) in a single transaction.",
+  biz:["Accurate raw material planning from the yield %","Stock that matches the floor","Loss and gain per batch for cost control"],
+  steps:[
+    {e:"🎯",t:"Plan target",s:"Product, packsize, net kg",c:"mint",
+     d:{Trigger:"Production process created (FG / RFG).",Auto:"Pack size settings fill in the metrics. <code>RM needed = net ÷ (yield% / 100)</code>, using the product's basic type yield."}},
+    {e:"🛡️",t:"Validate",s:"Type matches, kg ≥ 0",c:"blue",
+     d:{Trigger:"Serializer.",Auto:"The product must belong to the chosen product type, and taken and after-process kg must be zero or more."}},
+    {e:"📉",t:"LIFO deduction",s:"Newest GRN first · PCS-locked",c:"peach",
+     d:{Trigger:"<code>apply_lifo_deduction_for_material_line</code>",Auto:"Inside <code>transaction.atomic()</code>, deducts kg from inventory ordered by received date, newest first. Optionally locked to piece counts (e.g. PC 18 → 3 kg). Usage is recorded per batch for traceability."}},
+    {e:"⚖️",t:"Loss / gain",s:"Auto computed",c:"blue",
+     d:{Trigger:"Model save().",Auto:"After-process kg is filled in from the actual packed weight or the target, and loss/gain is calculated against the raw material taken."}}
+  ],
+  wrong:{at:2, trigger:"Floor requests 300 kg of PC 18, but only 220 kg is in stock.",
+    error:"Insufficient raw material stock for PC 18. Available: 220.00 kg, requested: 300.00 kg.",
+    guard:"The whole transaction is rolled back, so no partial deductions are made and the stock stays correct."}
+},
+{
+  id:"sale", no:"STAGE 06", title:"Store → Sales Invoice", pattern:"Tool Use (FIFO allocator)",
+  icon:"🚢", iconBg:"var(--mint)", short:"Store & Sales",
+  desc:"Finished goods go to store sections against a buyer's proforma, and invoices allocate stock lots first-in, first-out.",
+  biz:["Nothing is invoiced that isn't physically in store","Oldest stock ships first, so less ages in cold storage","Each invoice line traces back to its store lot"],
+  steps:[
+    {e:"❄️",t:"Store receive",s:"Store · section · buyer PI",c:"mint",
+     d:{Trigger:"FG moved into cold store.",Auto:"Checks that the section belongs to the selected store and that the proforma belongs to the selected buyer. A receive number is generated."}},
+    {e:"📊",t:"Available stock",s:"per buyer · product · type",c:"blue",
+     d:{Trigger:"<code>buyer_store_available_items</code>",Auto:"Calculates available kg as stored minus already invoiced (cancelled invoices excluded) for each buyer, product and product type."}},
+    {e:"🧾",t:"Validate invoice",s:"weight ≤ available",c:"blue",
+     d:{Trigger:"Invoice create/update.",Auto:"Every line is checked: weight must be > 0 and no more than the available stock. Currency fields are filled in automatically."}},
+    {e:"🔁",t:"FIFO allocation",s:"Oldest lot first",c:"peach",
+     d:{Trigger:"<code>allocate_store_lots</code>",Auto:"Splits each invoice line across store lots, oldest first, and saves an allocation record for each so stock can be traced."}}
+  ],
+  wrong:{at:2, trigger:"Sales enters 1,200 kg for a product with 950 kg in store.",
+    error:"Line 1: weight 1200 KG exceeds available store stock (950 KG).",
+    guard:"The invoice is not saved. Nothing ships on paper that is not in the freezer."}
+},
+{
+  id:"watch", no:"STAGE 07", title:"Dashboard Watcher & Audit", pattern:"Multi-agent monitor",
+  icon:"🛰️", iconBg:"var(--blue)", short:"Monitor",
+  desc:"Watchers run across every module, raising alerts when work stalls and logging every action.",
+  biz:["Managers see bottlenecks without asking","Low stock is flagged before production stops","A full audit trail of who did what and when"],
+  steps:[
+    {e:"📡",t:"Collect KPIs",s:"RM, production, sales, stock",c:"blue",
+     d:{Trigger:"Dashboard load (any date range).",Auto:"Builds today, period and previous-month comparisons, 30-day and 6-month trends, and the top suppliers and buyers."}},
+    {e:"🚨",t:"Raise alerts",s:"Rules engine",c:"pink",
+     d:{Trigger:"<code>_alerts()</code>",Auto:"• QC records awaiting approval<br>• RM bills pending (with BDT amount)<br>• Supplier payable due<br>• Raw material <b>below 50 kg</b><br>• FG waiting in store with no sales invoice"}},
+    {e:"🔗",t:"Deep-link to fix",s:"One click to the page",c:"mint",
+     d:{Trigger:"Click an alert.",Auto:"Each alert links to the page where you fix it (<code>/qc</code>, <code>/rmreceive/rm-bill</code>, <code>/rmreceive/inventory/rm</code> …)."}},
+    {e:"🗃️",t:"Audit log",s:"Every create/approve/reject",c:"peach",
+     d:{Trigger:"<code>log_action()</code>",Auto:"Records the module, action, user, IP and details (batch number, bill number, supplier) for every important event."}}
+  ],
+  wrong:{at:1, trigger:"Shrimp 21/25 HOSO drops to 38 kg while 2 bills sit unapproved.",
+    error:"🔴 1 raw material(s) below 50 kg · 🟠 2 RM bill(s) pending approval",
+    guard:"The alerts appear on the dashboard straight away and link to the page that fixes them, so issues are seen before they cost money."}
+}
+];
+
+const IMPACT = [
+  {e:"⏱️",t:"Faster processing",p:"GRN, bill, batch number, commission and approval request are all created from one QC click.",m:"Clerk types GRN and bill separately",a:"Created automatically on QC approval"},
+  {e:"🛡️",t:"Fewer costly errors",p:"Validators block mismatched weights, over-invoicing and over-consumption before they are saved.",m:"Errors found at month-end",a:"Blocked at entry"},
+  {e:"💸",t:"No paying for bad material",p:"QC below 6 automatically stops both stock and bill, and the material returns to the supplier.",m:"Bill raised before QC dispute",a:"No bill unless QC passes"},
+  {e:"📦",t:"Correct stock",p:"LIFO for raw material, FIFO for finished goods, atomic transactions and auto-sync signals.",m:"Physical vs system mismatch",a:"System matches the cold store"},
+  {e:"👥",t:"Control & compliance",p:"Multi-level approvals with snapshots, locked approved bills, and a full audit log.",m:"Approval by phone call",a:"Traceable digital sign-off"},
+  {e:"📈",t:"Better decisions",p:"Live KPIs, yield-based raw material planning, supplier QC history and alerts that link to the fix.",m:"Waiting for Excel reports",a:"Live dashboard with alerts"}
+];
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const $ = (s, r=document) => r.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rowsEl = $("#rows"), pipeEl = $("#pipe");
+const state = {};  // per stage: {mode:'ok'|'bad', token:number}
+
+STAGES.forEach((st, i) => {
+  // pipeline node
+  const p = document.createElement("div");
+  p.className = "p"; p.dataset.i = i;
+  p.innerHTML = `<div class="c">${st.icon}</div><small>${st.short}</small>`;
+  p.onclick = () => { document.getElementById(st.id).scrollIntoView({behavior:"smooth"}); runStage(i); };
+  pipeEl.appendChild(p);
+
+  // row
+  const row = document.createElement("section");
+  row.className = "row"; row.id = st.id;
+  const steps = st.steps.map((s, k) =>
+    (k ? `<div class="arrow"></div>` : "") +
+    `<div class="step c-${s.c}" data-k="${k}" tabindex="0" role="button" aria-label="Step ${k+1}: ${s.t}">
+       <div class="num">${k+1}</div><div class="em">${s.e}</div><b>${s.t}</b><span>${s.s}</span>
+     </div>`).join("");
+
+  row.innerHTML = `
+    <div class="card name">
+      <div class="ico" style="background:${st.iconBg}">${st.icon}</div>
+      <div><div class="no">${st.no}</div><h2>${st.title}</h2><div class="tag">${st.pattern}</div></div>
+    </div>
+    <div class="card flowcard">
+      <div class="flowtop">
+        <span class="lbl">Automation flow</span>
+        <button class="mini ok sel" data-mode="ok">✓ Correct input</button>
+        <button class="mini bad" data-mode="bad">✗ Wrong input</button>
+        <button class="mini" data-run>▶ Run</button>
+      </div>
+      <div class="flow">${steps}</div>
+      <div class="loopnote"><span class="spin">⚙️</span><span class="msg">Click a step to see what runs automatically.</span></div>
+      <div class="detail"></div>
+    </div>
+    <div class="card desc">
+      <p>${st.desc}</p>
+      <ul>${st.biz.map(b=>`<li>${b}</li>`).join("")}</ul>
+    </div>`;
+  rowsEl.appendChild(row);
+  state[i] = {mode:"ok", token:0};
+
+  // step click → detail
+  row.querySelectorAll(".step").forEach(el => {
+    const show = () => showStepDetail(i, +el.dataset.k);
+    el.onclick = show;
+    el.onkeydown = e => { if (e.key==="Enter"||e.key===" ") { e.preventDefault(); show(); } };
+  });
+  // mode buttons
+  row.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { setMode(i, b.dataset.mode); runStage(i); });
+  row.querySelector("[data-run]").onclick = () => runStage(i);
+});
+
+IMPACT.forEach(x => {
+  const d = document.createElement("div"); d.className = "ib";
+  d.innerHTML = `<div class="e">${x.e}</div><h4>${x.t}</h4><p>${x.p}</p>
+    <div class="before"><div class="m">✗ Manual: ${x.m}</div><div class="a">✓ Automated: ${x.a}</div></div>`;
+  $("#impact").appendChild(d);
+});
+
+/* =====================================================================
+   BEHAVIOUR
+   ===================================================================== */
+function rowParts(i){
+  const row = document.getElementById(STAGES[i].id);
+  return { row, steps:[...row.querySelectorAll(".step")], arrows:[...row.querySelectorAll(".arrow")],
+           detail:$(".detail",row), msg:$(".loopnote .msg",row) };
+}
+
+function setMode(i, mode){
+  state[i].mode = mode;
+  const { row } = rowParts(i);
+  row.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("sel", b.dataset.mode===mode));
+}
+
+function clearRow(i){
+  const { steps, arrows, detail } = rowParts(i);
+  steps.forEach(s => s.classList.remove("live","done","fail","dim","picked"));
+  arrows.forEach(a => a.classList.remove("flowing","red"));
+  detail.className = "detail";
+}
+
+function showStepDetail(i, k){
+  state[i].token++;               // cancel any running animation
+  clearRow(i);
+  const st = STAGES[i], s = st.steps[k];
+  const { steps, detail, msg } = rowParts(i);
+  steps[k].classList.add("picked");
+  const isWrongStep = state[i].mode==="bad" && st.wrong.at===k;
+  detail.innerHTML = `<h4>${s.e} Step ${k+1} · ${s.t}</h4>
+    <dl class="kv"><dt>⚡ Trigger</dt><dd>${s.d.Trigger}</dd><dt>🤖 Automated</dt><dd>${s.d.Auto}</dd>
+    ${st.wrong.at===k ? `<dt>⚠️ If wrong</dt><dd>${st.wrong.trigger}<br><b>System:</b> ${st.wrong.guard}</dd>`:""}</dl>`;
+  detail.className = "detail show" + (isWrongStep ? " bad" : "");
+  msg.textContent = `Step ${k+1} of ${st.steps.length}: ${s.t}`;
+  highlightPipe(i, false);
+}
+
+async function runStage(i, opts={}){
+  const tok = ++state[i].token;
+  const st = STAGES[i], bad = state[i].mode === "bad";
+  const { steps, arrows, detail, msg } = rowParts(i);
+  clearRow(i);
+  steps.forEach(s => s.classList.add("dim"));
+  highlightPipe(i, false);
+  const speed = opts.fast ? 420 : 700;
+
+  for (let k=0; k<steps.length; k++){
+    if (tok !== state[i].token) return false;
+    if (k>0){ arrows[k-1].classList.add("flowing"); await sleep(speed*0.5); if (tok!==state[i].token) return false; }
+    steps[k].classList.remove("dim"); steps[k].classList.add("live");
+    msg.textContent = `Running step ${k+1}: ${st.steps[k].t}…`;
+    await sleep(speed);
+    if (tok !== state[i].token) return false;
+    steps[k].classList.remove("live");
+
+    if (bad && st.wrong.at === k){
+      steps[k].classList.add("fail");
+      if (k>0) { arrows[k-1].classList.remove("flowing"); arrows[k-1].classList.add("red"); }
+      detail.innerHTML = `<h4>✗ Wrong input caught at step ${k+1}: ${st.steps[k].t}</h4>
+        <dl class="kv"><dt>📝 What happened</dt><dd>${st.wrong.trigger}</dd>
+        <dt>🤖 System says</dt><dd><code>${st.wrong.error}</code></dd>
+        <dt>🛡️ Protection</dt><dd>${st.wrong.guard}</dd></dl>`;
+      detail.className = "detail show bad";
+      msg.textContent = "Blocked by guard. Fix the input and run again.";
+      highlightPipe(i, true);
+      return false;
+    }
+    steps[k].classList.add("done");
+  }
+  arrows.forEach(a => a.classList.remove("flowing"));
+  detail.innerHTML = `<h4>✓ All ${steps.length} steps completed automatically</h4>
+    <div>${st.desc}</div>`;
+  detail.className = "detail show ok";
+  msg.textContent = "Completed. Click a step for its details.";
+  return true;
+}
+
+function highlightPipe(i, err){
+  const nodes = [...pipeEl.querySelectorAll(".p")];
+  nodes.forEach((n, j) => { n.classList.toggle("active", j===i && !err); n.classList.toggle("err", j===i && err); });
+  const pct = STAGES.length>1 ? (i/(STAGES.length-1))*100 : 0;
+  $("#pfill").style.width = pct + "%";
+  $("#pdot").style.left = pct + "%";
+  const now = $("#pnow");
+  now.textContent = `${String(i+1).padStart(2,"0")} · ${STAGES[i].short}${err ? " · blocked ✗" : ""}`;
+  now.classList.toggle("err", err);
+  document.querySelectorAll(".row").forEach((r, j) => r.classList.toggle("current", j===i));
+}
+
+// shrink the sticky pipeline once it is pinned at the top
+new IntersectionObserver(([en]) => $("#pipeline").classList.toggle("stuck", !en.isIntersecting))
+  .observe($("#sentinel"));
+
+// while scrolling by hand, follow the row under the sticky bar
+let followTimer;
+window.addEventListener("scroll", () => {
+  clearTimeout(followTimer);
+  followTimer = setTimeout(() => {
+    const y = $("#pipeline").getBoundingClientRect().bottom + 40;
+    let idx = 0;
+    document.querySelectorAll(".row").forEach((r, j) => { if (r.getBoundingClientRect().top <= y) idx = j; });
+    if (playing) return;                                   // auto-play drives the bar itself
+    if (pipeEl.querySelectorAll(".p")[idx].classList.contains("err")) return;  // keep a red "blocked" stage
+    highlightPipe(idx, false);
+  }, 120);
+}, {passive:true});
+
+let globalTok = 0, playing = false;
+async function playAll(mode){
+  const tok = ++globalTok;
+  playing = true;
+  for (let i=0; i<STAGES.length; i++){
+    if (tok !== globalTok) return;
+    setMode(i, mode);
+    highlightPipe(i, false);
+    document.getElementById(STAGES[i].id).scrollIntoView({behavior:"smooth", block:"start"});
+    await sleep(500);
+    await runStage(i, {fast:true});
+    await sleep(mode==="bad" ? 1800 : 700);
+  }
+  if (tok === globalTok) playing = false;
+}
+
+$("#playAll").onclick = () => playAll("ok");
+$("#mistakeAll").onclick = () => playAll("bad");
+$("#reset").onclick = () => {
+  globalTok++; playing = false;
+  STAGES.forEach((_, i) => { state[i].token++; setMode(i,"ok"); clearRow(i);
+    rowParts(i).msg.textContent = "Click a step to see what runs automatically."; });
+  highlightPipe(0, false); $("#pfill").style.width="0%";
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
+// auto-run each stage once when it scrolls into view
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting && !en.target.dataset.seen){
+      en.target.dataset.seen = 1;
+      const i = STAGES.findIndex(s => s.id === en.target.id);
+      runStage(i);
+    }
+  });
+}, {threshold:.55});
+document.querySelectorAll(".row").forEach(r => io.observe(r));
+highlightPipe(0, false);
+
+/* =====================================================================
+   LIVE AGENT RUN · ONE SCREEN · AUTOMATED FACTORY
+   Every stage is a horizontal conveyor line run by a robot agent. Lines
+   snake left→right, then right→left. A crate rides the belts from step 1
+   to the last step. The Cop Agent walks to every hand-off between lines,
+   scans the crate and clears it, and stops the line when a guard catches
+   a mistake. Sample values (Supplier A, B042 …) are demo data.
+   ===================================================================== */
+const AGENTS = [
+  {n:"Validator Agent",   p:"Reflection · checks its own input", kind:"block"},
+  {n:"QC Reasoning Agent",p:"Reason & Act · decides by score",   kind:"block"},
+  {n:"Automation Agent",  p:"Tool Use · creates GRN + bill",    kind:"heal"},
+  {n:"Approval Planner",  p:"Planning · routes level by level", kind:"block"},
+  {n:"Stock Engine",      p:"Planning + Tool · LIFO deduction", kind:"block"},
+  {n:"Allocator Agent",   p:"Tool Use · FIFO store lots",       kind:"block"},
+  {n:"Monitor Agent",     p:"Multi-agent · watches & audits",   kind:"alert"}
+];
+const LOGS = [
+  { ok:["gate entry · Supplier A · 12 items · sampling 480 kg + hand 120 kg",
+        "Σ items = header (480 / 120 kg) ✓ · commission 2% ≤ 100% ✓ · QC type active ✓",
+        "total_rm = 600 kg · batch_no = B042 generated",
+        "sent_to_qc = 1 · QC approval request L1 opened (approver snapshot saved)"],
+    stop:"Σ items ≠ header kg",
+    fail:"✗ BLOCKED · total sampling kg (500) ≠ Σ items (480) · record NOT saved",
+    fix:"↺ officer corrects line items → Σ 480 = header 480 ✓ · retrying line" },
+  { ok:["8 sub-parameter scores received · all within min–max ✓",
+        "avg score = 7.4 → rule ≥ 7 → ACCEPT",
+        "L1 approved → L2 approved (final) · qc.status = approved",
+        "→ create_inventory_from_qc_approve()  → create_or_update_rm_bill_from_qc()"],
+    stop:"QC average 5.4 < 6",
+    fail:"✗ BLOCKED · avg score 5.4 < 6 → REJECT · return to supplier · no GRN, no bill",
+    fix:"↺ replacement lot re-scored → avg 7.1 → ACCEPT · retrying line" },
+  { ok:["event qc.approved received for batch B042",
+        "GRN-B042 created · 600 kg + 12 kg extra = 612 kg in stock",
+        "bill for Supplier A @ today found → receive added as item (3 receives / 1 bill)",
+        "total = items + commission (2%) recalculated",
+        "approval request L1 (pending) attached to bill"],
+    stop:"receive edited after QC",
+    fail:"⚠ receive item edited after QC (600 → 590 kg) · stock & bill out of date",
+    fix:"⟳ post_save signal → GRN line + bill item re-synced automatically (self-healing)" },
+  { ok:["bill pending · added to approver queue & dashboard",
+        "user can_approve @ level 1 ✓",
+        "L1 → L2 → final · bill.status = approved · approver + time recorded",
+        "bill locked for edits · supplier payable updated"],
+    stop:"403 · wrong approval level",
+    fail:"✗ BLOCKED · 403 · user not allowed to approve at level 2",
+    fix:"↺ request routed to the level-2 approver → approved ✓ · retrying line" },
+  { ok:["target 400 kg net · yield 66% → RM needed 606 kg",
+        "product ∈ product type ✓ · kg ≥ 0 ✓",
+        "LIFO (atomic): B042 −350 kg, B041 −256 kg · batch usage recorded",
+        "after-process kg filled · loss / gain computed"],
+    stop:"PC 18 stock 220 < 300 kg",
+    fail:"✗ BLOCKED · insufficient stock for PC 18 · 220 kg < 300 kg · transaction rolled back",
+    fix:"↺ plan adjusted to available 220 kg → LIFO deduction ✓ · retrying line" },
+  { ok:["store receive → Cold Store 1 / Section A · proforma ∈ buyer ✓",
+        "available for buyer · product · type = 950 kg",
+        "invoice line 900 kg ≤ 950 kg ✓ · currency synced",
+        "FIFO allocation: lot SR-031 600 kg + lot SR-034 300 kg"],
+    stop:"1200 kg > 950 kg in store",
+    fail:"✗ BLOCKED · line 1 weight 1200 kg > available store stock 950 kg",
+    fix:"↺ quantity corrected to 900 kg → stock check ✓ · retrying line" },
+  { ok:["KPIs built · today / period / previous month · 30-day & 6-month trend",
+        "alert rules evaluated · 0 QC pending · 0 bills pending · stock OK",
+        "deep-links ready for every alert",
+        "audit log · every create / approve / reject recorded with user & IP"],
+    stop:"RM below 50 kg · 2 bills pending",
+    fail:"🔴 ALERT · 1 raw material below 50 kg · 🟠 2 RM bills pending approval",
+    fix:"→ alert pushed to dashboard with deep-link to /rmreceive/inventory/rm · owner notified" }
+];
+const COP = [
+  "Batch B042 · 600 kg verified → released to QC",
+  "QC passed (avg 7.4) → released to GRN & billing",
+  "GRN 612 kg + bill created → sent for approval",
+  "Bill approved & locked → RM cleared for production",
+  "FG packed · loss/gain logged → moved to cold store",
+  "Invoice allocated FIFO → handed to monitor & audit"
+];
+
+const ffEl = $("#ff"), lanesEl = $("#ffLanes"), svg = $("#ffSvg"), con = $("#ffCon");
+const crate = $("#crate"), cop = $("#cop"), bubble = $("#cop .bubble");
+const SVGNS = "http://www.w3.org/2000/svg";
+const flat = [];                 // [{i,k,el,c}]
+const linkState = [];            // per link idx: '' | 'on' | 'ok'
+const handoffs = [];             // per stage i: {x,y} where line i hands over to line i+1
+const ff = {tok:0, paused:false, speed:1, t0:0, elapsed:0, stats:{}};
+const strip = h => h.replace(/<br>/g," ").replace(/<[^>]+>/g,"");
+const pad2 = n => String(n).padStart(2,"0");
+
+// ---- build one conveyor line per stage (odd lines run right → left)
+STAGES.forEach((st, i) => {
+  const lane = document.createElement("div");
+  lane.className = "lane" + (i % 2 ? " rev" : ""); lane.dataset.i = i;
+  lane.innerHTML = `
+    <div class="station" title="${st.title} · ${AGENTS[i].p}"><span class="beacon"></span>
+      <div class="bot">🤖<span class="gear">⚙️</span></div>
+      <div class="sinfo"><span class="st">${pad2(i+1)} · ${st.short.toUpperCase()}</span><b>${AGENTS[i].n}</b><span class="guard">🛡 waiting</span></div>
+    </div>
+    <div class="belt"></div>`;
+  const belt = $(".belt", lane);
+  st.steps.forEach((s, k) => {
+    const n = document.createElement("div");
+    n.className = `fn a-${s.c}`; n.tabIndex = 0; n.title = `${s.t} · ${s.s}`;
+    n.innerHTML = `<div class="n">${flat.length+1}</div><div class="em">${s.e}</div><div><b>${s.t}</b><span>${s.s}</span></div>`;
+    n.onclick = () => { if (!ff.running) flatSel(flat.findIndex(f => f.el === n)); };
+    belt.appendChild(n);
+    flat.push({i, k, el:n, c:s.c});
+  });
+  lanesEl.appendChild(lane);
+});
+$("#ffSub").textContent = `Automated factory · 7 robots · 1 cop · ${flat.length} steps`;
+
+// ---- geometry
+function rel(el){
+  const base = lanesEl.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return {l:r.left-base.left, r:r.right-base.left, t:r.top-base.top, b:r.bottom-base.top,
+          cx:r.left-base.left+r.width/2, cy:r.top-base.top+r.height/2};
+}
+function drawLinks(){
+  svg.setAttribute("width", lanesEl.scrollWidth); svg.setAttribute("height", lanesEl.scrollHeight);
+  svg.querySelectorAll("path.lk:not(.retry)").forEach(p => p.remove());
+  for (let x=0; x<flat.length-1; x++){
+    const a = rel(flat[x].el), b = rel(flat[x+1].el);
+    let d;
+    if (flat[x].i === flat[x+1].i){
+      d = b.cx >= a.cx ? `M${a.r},${a.cy} L${b.l},${b.cy}` : `M${a.l},${a.cy} L${b.r},${b.cy}`;
+    } else {
+      const right = flat[x].i % 2 === 0;                 // even lines end on the right
+      const ex = right ? Math.max(a.r, b.r) + 38 : Math.min(a.l, b.l) - 38;
+      d = right ? `M${a.r},${a.cy} C${ex},${a.cy} ${ex},${b.cy} ${b.r},${b.cy}`
+                : `M${a.l},${a.cy} C${ex},${a.cy} ${ex},${b.cy} ${b.l},${b.cy}`;
+      handoffs[flat[x].i] = {x: right ? ex + 4 : ex - 4, y: (a.cy + b.cy) / 2};
+    }
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "lk " + (linkState[x]||"")); p.id = "lk"+x;
+    svg.appendChild(p);
+  }
+}
+function setLink(x, s){ linkState[x] = s; const p = $("#lk"+x); if (p) p.setAttribute("class", "lk " + s); }
+
+// ---- timing helpers (pause- and cancel-aware)
+const CANCEL = "ff-cancel";
+async function w(ms, tok){
+  let t = 0; const total = ms * ff.speed;
+  while (t < total){ if (tok !== ff.tok) throw CANCEL; await sleep(40); if (!ff.paused) t += 40; }
+}
+function placeCrate(x, y, red){
+  crate.style.display = "flex"; crate.style.left = x + "px"; crate.style.top = y + "px";
+  crate.classList.toggle("red", !!red);
+}
+function travel(path, ms, tok, red){
+  return new Promise((res, rej) => {
+    const len = path.getTotalLength(), total = ms * ff.speed;
+    let t = 0, last = performance.now();
+    const f = now => {
+      if (tok !== ff.tok) return rej(CANCEL);
+      if (!ff.paused) t += now - last; last = now;
+      const pt = path.getPointAtLength(Math.min(1, t/total) * len);
+      placeCrate(pt.x, pt.y, red);
+      t < total ? requestAnimationFrame(f) : res();
+    };
+    requestAnimationFrame(f);
+  });
+}
+
+// ---- cop agent
+function copHome(){
+  const r = rel(lanesEl.querySelector(".lane"));
+  return {x: r.r - 30, y: r.t + r.height/2};
+}
+function copPlace(p, animate){
+  cop.style.transitionDuration = animate ? (0.7 * ff.speed) + "s" : "0s";
+  cop.style.left = (p.x - 22) + "px"; cop.style.top = (p.y - 22) + "px";
+  const W = lanesEl.clientWidth;
+  bubble.classList.toggle("l", p.x > W - 150);
+  bubble.classList.toggle("r", p.x < 150);
+  bubble.classList.toggle("below", p.y < 80);
+}
+async function copGo(p, tok){
+  cop.classList.add("walk"); copPlace(p, true);
+  await w(750, tok); cop.classList.remove("walk");
+}
+function copSay(text, tone){ bubble.textContent = text; bubble.dataset.tone = tone || "info"; cop.classList.add("talk"); }
+
+// ---- console, agent card, stats
+function log(who, text, cls="ok"){
+  con.querySelectorAll(".cur").forEach(e => e.classList.remove("cur"));
+  const ln = document.createElement("div"); ln.className = "ln cur";
+  const tt = ((ff.elapsed + (ff.paused||!ff.t0 ? 0 : performance.now()-ff.t0))/1000).toFixed(1).padStart(5," ");
+  const name = who === null ? "[System]" : who === "cop" ? "[👮 Cop Agent]" : "[🤖 "+AGENTS[who].n+"]";
+  ln.innerHTML = `<span class="t">[${tt}s]</span> <span class="ag${who==="cop"?" cp":""}">${name}</span> <span class="${cls}">${text}</span>`;
+  con.appendChild(ln); con.scrollTop = con.scrollHeight;
+}
+function agentCard(x, thinking){
+  const f = flat[x], st = STAGES[f.i], s = st.steps[f.k];
+  $("#ffAgent").innerHTML = `
+    <div class="top"><div class="big">🤖</div><div><div class="nm">${AGENTS[f.i].n}</div><div class="pt">Line ${pad2(f.i+1)} · ${AGENTS[f.i].p}</div></div></div>
+    <div class="stp">Step ${x+1}/${flat.length} · ${s.e} ${s.t}</div>
+    <div class="au">${strip(s.d.Auto)}</div>
+    ${thinking ? `<div class="think"><i></i><i></i><i></i> robot working…</div>` : ""}`;
+}
+function idleCard(){
+  $("#ffAgent").innerHTML = `<div class="top"><div class="big">🏭</div><div><div class="nm">Factory ready</div><div class="pt">7 robot agents · 1 cop agent</div></div></div>
+    <div class="au" style="margin-top:8px">Each conveyor line is run by its own robot agent. A crate rides the belts from step 1 to step ${flat.length}. The cop agent inspects every hand-off between lines and stops the line when a guard catches a mistake.</div>`;
+}
+function stat(k, v){ ff.stats[k] = v ?? (ff.stats[k]||0)+1; }
+function paintStats(){
+  const S = ff.stats;
+  $("#sSteps").textContent = S.steps||0; $("#sChecks").textContent = S.checks||0;
+  $("#sRecords").textContent = S.records||0; $("#sCaught").textContent = S.caught||0;
+  $("#sRetry").textContent = S.retry||0; $("#sCop").textContent = S.handoffs||0;
+  const pct = Math.round(((S.steps||0)/flat.length)*100);
+  $("#ffPct").textContent = pct + "%"; $("#ffProg").style.width = pct + "%";
+}
+setInterval(() => { if (ff.running && !ff.paused) $("#sTime").textContent = ((ff.elapsed + performance.now()-ff.t0)/1000).toFixed(1)+"s"; }, 100);
+
+function flatSel(x){
+  flat.forEach(f => f.el.classList.remove("sel"));
+  if (x < 0) return;
+  flat[x].el.classList.add("sel"); agentCard(x, false);
+}
+const laneEl = i => document.querySelector(`.lane[data-i="${i}"]`);
+function ffView(i){
+  const wrap = $(".ff-wrap"), l = laneEl(i); if (!l) return;
+  const r = l.getBoundingClientRect(), W = wrap.getBoundingClientRect();
+  if (r.top < W.top + 8 || r.bottom > W.bottom - 8) wrap.scrollBy({top: r.top - W.top - (W.height - r.height)/2, behavior:"smooth"});
+}
+function setGuard(i, cls, text){ const g = $(".guard", laneEl(i)); g.className = "guard" + (cls ? " "+cls : ""); g.textContent = text; }
+
+function ffReset(){
+  ff.tok++; ff.running = false; ff.paused = false; ffEl.classList.remove("paused"); ff.elapsed = 0; ff.t0 = 0; ff.stats = {};
+  $("#ffPause").textContent = "❚❚ Pause";
+  flat.forEach(f => f.el.classList.remove("run","ok","bad","heal","sel"));
+  document.querySelectorAll(".lane").forEach((l, i) => { l.classList.remove("act","fin","stopped"); setGuard(i, "", "🛡 waiting"); });
+  linkState.length = 0; svg.querySelectorAll(".retry").forEach(p => p.remove()); drawLinks();
+  crate.style.display = "none";
+  cop.className = "cop"; copPlace(copHome(), false);
+  con.innerHTML = ""; $("#sTime").textContent = "0.0s";
+  paintStats(); idleCard();
+  log(null, `factory ready · ${flat.length} steps on 7 conveyor lines · choose ▶ Run full flow or ✗ With mistakes`, "sys");
+}
+
+// ---- runner
+async function ffRun(mode){
+  ffReset();
+  const tok = ff.tok; ff.running = true; ff.t0 = performance.now();
+  log(null, mode==="bad" ? "shift started · MISTAKE MODE: one wrong input injected per line" : "shift started · all inputs correct", "sys");
+  try {
+    const r0 = rel(flat[0].el); placeCrate(r0.l - 24, r0.cy);
+    copSay("🏭 Shift started · line 01 running", "ok"); log("cop", "on patrol · watching all 7 lines", "sys");
+    let cur = -1;
+    for (let x=0; x<flat.length; x++){
+      const f = flat[x];
+      if (x > 0){
+        if (f.i !== flat[x-1].i) await handoff(flat[x-1].i, x-1, tok);
+        else { setLink(x-1, "on"); await travel($("#lk"+(x-1)), 420, tok); setLink(x-1, "ok"); }
+      } else { await w(500, tok); cop.classList.remove("talk"); }
+      if (f.i !== cur){
+        cur = f.i; ffView(f.i); laneEl(f.i).classList.add("act"); setGuard(f.i, "", "🛡 checking…");
+        log(f.i, `▸ line ${pad2(f.i+1)} started · ${AGENTS[f.i].p}`, "sys");
+      }
+      f.el.classList.add("run"); agentCard(x, true);
+      await w(560, tok);
+      f.el.classList.remove("run");
+
+      if (mode === "bad" && STAGES[f.i].wrong.at === f.k) await mistake(x, tok);
+
+      f.el.classList.add("ok");
+      log(f.i, LOGS[f.i].ok[f.k], "ok");
+      stat("steps"); if (f.c==="blue"||f.c==="lav") stat("checks"); if (f.c==="peach") stat("records"); paintStats();
+
+      const lastOfLine = x === flat.length-1 || flat[x+1].i !== f.i;
+      if (lastOfLine){
+        const g = $(".guard", laneEl(f.i));
+        if (!/caught|heal|pass/.test(g.className)) setGuard(f.i, "pass", "🛡 passed ✓");
+        laneEl(f.i).classList.remove("act"); laneEl(f.i).classList.add("fin");
+      }
+      await w(140, tok);
+    }
+    const S = ff.stats;
+    await copGo(copHome(), tok);
+    copSay(`🏁 Shift complete · ${S.handoffs||0} hand-offs inspected${S.caught ? ` · ${S.caught} issues stopped` : " · clean run"}`, "ok");
+    log("cop", `shift complete · ${S.handoffs||0} hand-offs cleared · ${S.caught||0} line stops`, "ok");
+    ff.elapsed += performance.now() - ff.t0; ff.t0 = performance.now(); ff.running = false;
+    $("#sTime").textContent = (ff.elapsed/1000).toFixed(1) + "s";
+    log(null, `✔ FLOW COMPLETE · ${S.steps} steps · ${S.checks||0} checks passed · ${S.records||0} records auto-created · ${S.caught||0} mistakes caught · ${S.retry||0} fixed/healed`, "sys");
+    $("#ffAgent").innerHTML = `<div class="top"><div class="big">🏁</div><div><div class="nm">Shift complete</div><div class="pt">Pond → buyer · all ${flat.length} steps</div></div></div>
+      <div class="au" style="margin-top:8px">${S.caught ? `${S.caught} wrong inputs were stopped on the line before they reached stock or money. Each one was fixed and retried, or healed automatically.` : "Every hand-off was cleared by the cop agent. Records were created, approved and allocated with no manual re-typing."}</div>`;
+  } catch(e){ if (e !== CANCEL) throw e; }
+}
+
+// crate moves from line i to line i+1 while the cop inspects it
+async function handoff(i, linkIdx, tok){
+  ffView(i+1); await w(300, tok);
+  await copGo(handoffs[i], tok);
+  cop.classList.add("scan"); copSay(`🔍 Inspecting hand-off · line ${pad2(i+1)} → ${pad2(i+2)}`, "info");
+  setLink(linkIdx, "on"); await travel($("#lk"+linkIdx), 950, tok); setLink(linkIdx, "ok");
+  cop.classList.remove("scan");
+  copSay("✓ " + COP[i], "ok"); log("cop", "hand-off cleared · " + COP[i], "ok");
+  stat("handoffs"); paintStats();
+  await w(500, tok);
+}
+
+async function mistake(x, tok){
+  const f = flat[x], kind = AGENTS[f.i].kind, L = LOGS[f.i], lane = laneEl(f.i);
+  const a = rel(f.el);
+  stat("caught"); paintStats();
+  if (kind === "block"){
+    f.el.classList.add("bad"); lane.classList.add("stopped"); setGuard(f.i, "caught", "🛡 caught ✗");
+    log(f.i, L.fail, "err");
+    await copGo({x:a.cx, y:a.t - 4}, tok);
+    cop.classList.add("alarm"); copSay("✋ STOP THE LINE · " + L.stop, "bad");
+    log("cop", `line ${pad2(f.i+1)} stopped · ${L.stop}`, "err");
+    await w(1300, tok);
+    // fix & retry: crate goes back to the first step of this line
+    const first = flat.findIndex(q => q.i === f.i), b = rel(flat[first].el);
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", `M${a.cx},${a.t} C${a.cx},${a.t-34} ${b.cx},${b.t-34} ${b.cx},${b.t}`);
+    p.setAttribute("class", "lk retry"); svg.appendChild(p);
+    log(f.i, L.fix, "fix"); copSay("🔧 Fixing input · sending crate back", "warn");
+    await travel(p, 800, tok, true);
+    p.remove(); f.el.classList.remove("bad");
+    for (let y=first; y<x; y++) flat[y].el.classList.remove("ok");
+    for (let y=first; y<=x; y++){
+      if (y > first) await travel($("#lk"+(y-1)), 160, tok);
+      flat[y].el.classList.add("run"); await w(170, tok); flat[y].el.classList.remove("run");
+      if (y < x) flat[y].el.classList.add("ok");
+    }
+    lane.classList.remove("stopped"); cop.classList.remove("alarm");
+    copSay("▶ Line restarted · fix verified", "ok"); log("cop", `fix verified · line ${pad2(f.i+1)} restarted`, "ok");
+    setGuard(f.i, "pass", "🛡 fixed ✓");
+  } else if (kind === "heal"){
+    f.el.classList.add("heal"); setGuard(f.i, "heal", "⟳ healing");
+    log(f.i, L.fail, "fix");
+    await copGo({x:a.cx, y:a.t - 4}, tok);
+    cop.classList.add("scan"); copSay("👀 Watching auto re-sync · " + L.stop, "warn");
+    await w(1100, tok);
+    log(f.i, L.fix, "fix");
+    await w(600, tok);
+    cop.classList.remove("scan"); f.el.classList.remove("heal");
+    copSay("✓ Stock & bill back in sync", "ok"); log("cop", "self-heal verified · stock and bill match", "ok");
+    setGuard(f.i, "heal", "🛡 healed ✓");
+  } else {
+    f.el.classList.add("heal"); setGuard(f.i, "caught", "🚨 alert");
+    log(f.i, L.fail, "err");
+    await copGo({x:a.cx, y:a.t - 4}, tok);
+    cop.classList.add("alarm"); copSay("🚨 " + L.stop, "bad");
+    await w(1100, tok);
+    log(f.i, L.fix, "fix");
+    await w(600, tok);
+    cop.classList.remove("alarm"); f.el.classList.remove("heal");
+    copSay("📣 Alert routed to the owner", "ok"); log("cop", "alert routed with deep-link · owner notified", "ok");
+    setGuard(f.i, "heal", "🛡 routed ✓");
+  }
+  stat("retry"); paintStats();
+  await w(400, tok);
+}
+
+// ---- open / close / controls
+function openFF(){
+  const ftE = document.getElementById("ft"); if (ftE && !ftE.hidden) closeFT();
+  ffEl.hidden = false; document.body.style.overflow = "hidden";
+  if (!location.hash.startsWith("#full")) history.replaceState(null, "", "#full");
+  globalTok++; playing = false;              // stop the Stage Explorer auto-play
+  requestAnimationFrame(() => { drawLinks(); if (!ff.running) ffReset(); });
+}
+function closeFF(){
+  ff.tok++; ff.running = false; ffEl.hidden = true; document.body.style.overflow = "";
+  history.replaceState(null, "", location.pathname + location.search);
+}
+$("#openFF").onclick = openFF;
+$("#ffClose").onclick = closeFF;
+$("#ffRun").onclick = () => ffRun("ok");
+$("#ffBad").onclick = () => ffRun("bad");
+$("#ffReset").onclick = ffReset;
+$("#ffSpeed").onchange = e => ff.speed = +e.target.value;
+$("#ffPause").onclick = togglePause;
+function togglePause(){
+  if (!ff.running) return;
+  ff.paused = !ff.paused;
+  if (ff.paused){ ff.elapsed += performance.now() - ff.t0; } else { ff.t0 = performance.now(); }
+  $("#ffPause").textContent = ff.paused ? "▶ Resume" : "❚❚ Pause";
+  ffEl.classList.toggle("paused", ff.paused);
+  log(null, ff.paused ? "paused" : "resumed", "sys");
+}
+document.addEventListener("keydown", e => {
+  if (ffEl.hidden) return;
+  if (e.key === "Escape") closeFF();
+  if (e.key === " " && e.target.tagName !== "SELECT" && e.target.tagName !== "BUTTON"){ e.preventDefault(); ff.running ? togglePause() : ffRun("ok"); }
+});
+window.addEventListener("resize", () => { if (!ffEl.hidden) drawLinks(); });
+new ResizeObserver(() => { if (!ffEl.hidden) drawLinks(); }).observe(lanesEl);
+
+// ---- dark / light theme (shared by both views, remembered in this browser)
+function paintThemeButtons(){
+  const dark = document.body.classList.contains("dark");
+  document.querySelectorAll("[data-theme] .lbl").forEach(l => l.textContent = dark ? "Light mode" : "Dark mode");
+}
+document.querySelectorAll("[data-theme]").forEach(b => b.onclick = () => {
+  const dark = document.body.classList.toggle("dark");
+  try{ localStorage.setItem("shrimpTheme", dark ? "dark" : "light"); }catch(e){}
+  paintThemeButtons();
+  if (!ffEl.hidden) requestAnimationFrame(drawLinks);
+});
+paintThemeButtons();
+
+// #full opens this view · #full-run / #full-bad also start a run (handy for presenting)
+if (location.hash.startsWith("#full")){
+  openFF();
+  if (location.hash === "#full-run") setTimeout(() => ffRun("ok"), 400);
+  if (location.hash === "#full-bad") setTimeout(() => ffRun("bad"), 400);
+}
+
+/* =====================================================================
+   FACTORY TOUR · ONE FACTORY · 3D
+   Starts outside the gate: guard check, gate opens, truck drives to the
+   receiving door. The roof lifts and the front walls drop to show one
+   factory hall with six sections and real-looking machinery. The batch
+   moves section by section; each section's steps pop up one by one.
+   Finale: final invoice, labour loads cartons onto the ship, ship sails.
+   Without a tour, click any section to see its steps.
+   Rules and error messages are the real backend ones; numbers such as
+   B042, SR00031, PI00012, SI00042 are demo data.
+   ===================================================================== */
+const FT = [
+  { name:"Receiving Bay · RM Receive", short:"Receiving", icon:"🚚", color:"#fcd34d", agent:"Validator Agent · Reflection",
+    zone:{x:300,y:380,w:190,h:260}, out:"RM 600 kg · batch B042", cargo:"🧺", ctext:"RM 600 kg",
+    does:"Weighs the supplier's shrimp on the platform scale and checks the receive form against itself before saving.",
+    steps:[
+      {e:"🧑‍🌾",t:"Supplier truck unloads",s:"Supplier A · sampling + hand-grade crates",log:"gate entry · Supplier A · 12 items"},
+      {e:"🧮",t:"Self-check totals",s:"Σ items = header kg · commission ≤ 100%",log:"Σ items 480 / 120 kg = header ✓ · QC type active ✓"},
+      {e:"🏷️",t:"Auto batch number",s:"B042 · total RM = 600 kg",log:"total_rm = 600 kg · batch_no = B042"},
+      {e:"📤",t:"Sent to QC",s:"QC approval request opened",log:"sent_to_qc = 1 · approver snapshot saved"} ],
+    wrong:{at:1, err:"Total sampling kg (500) does not match sum of individual items (480)", fix:"Officer corrects the line items → Σ 480 = header 480 ✓"} },
+  { name:"QC Laboratory", short:"QC Lab", icon:"🔬", color:"#93c5fd", agent:"QC Reasoning Agent · Reason & Act",
+    zone:{x:300,y:80,w:190,h:280}, out:"GRN-B042 · 612 kg in stock + RM bill", cargo:"🧪", ctext:"GRN 612 kg",
+    does:"Scientists score samples on the QC matrix; the system decides accept / conditional / reject and creates stock and the bill.",
+    steps:[
+      {e:"📝",t:"Score the QC matrix",s:"Each sub-parameter within min–max",log:"8 sub-parameter scores in range ✓"},
+      {e:"🧠",t:"Reason on the average",s:"< 6 reject · 6–7 conditional · ≥ 7 accept",log:"avg = 7.4 → ACCEPT"},
+      {e:"🪜",t:"Multi-level approval",s:"Level 1 → Level 2 → approved",log:"L1 ✓ → L2 ✓ · qc.status = approved"},
+      {e:"📦",t:"Auto GRN stock",s:"600 kg + 12 kg extra = 612 kg",log:"GRN-B042 created · 612 kg"},
+      {e:"🧾",t:"Auto RM bill",s:"Supplier + date grouping · commission",log:"bill item added · approval request attached"} ],
+    wrong:{at:1, err:"Average score is below 6. Raw material must be rejected and returned to supplier (refund).", fix:"Replacement lot re-scored → avg 7.1 → ACCEPT ✓"} },
+  { name:"Processing Line", short:"Processing", icon:"⚙️", color:"#fca5a5", agent:"Stock Engine · Planning + Tool",
+    zone:{x:510,y:80,w:490,h:270}, out:"FG 400 kg packed · loss/gain logged", cargo:"🦐", ctext:"FG 400 kg", line:true,
+    does:"Washer → grader → peeler → IQF freezer −40 °C → metal detector → packing. Raw material is taken from stock newest batch first.",
+    steps:[
+      {e:"🎯",t:"Plan the target",s:"400 kg net · yield 66% → RM 606 kg",log:"RM needed = net ÷ (yield/100) = 606 kg"},
+      {e:"🛡️",t:"Validate the order",s:"Product ∈ product type · kg ≥ 0",log:"product type match ✓"},
+      {e:"📉",t:"LIFO stock deduction",s:"Newest GRN first · atomic",log:"B042 −350 kg · B041 −256 kg (atomic)"},
+      {e:"⚖️",t:"Freeze, detect & pack",s:"After-process kg · loss / gain",log:"FG 400 kg packed · loss/gain computed"} ],
+    wrong:{at:2, err:"Insufficient raw material stock for PC 18. Available: 220.00 kg, requested: 300.00 kg.", fix:"Plan adjusted to available 220 kg → LIFO deduction ✓"} },
+  { name:"Cold Store −18 °C", short:"Cold Store", icon:"❄️", color:"#a5f3fc", agent:"Store Agent · Tool Use",
+    zone:{x:1020,y:80,w:220,h:360}, out:"Lot SR00031 · 400 kg in Cold Store 1", cargo:"📦", ctext:"SR00031",
+    does:"Finished cartons go onto the racks of Cold Store 1, booked against the buyer's proforma invoice.",
+    steps:[
+      {e:"🚜",t:"Cartons racked",s:"Cold Store 1 · Section A",log:"store receive for Buyer X"},
+      {e:"🗄️",t:"Section check",s:"Section must belong to the store",log:"section ∈ store ✓"},
+      {e:"🔗",t:"Linked to buyer's proforma",s:"PI must belong to the same buyer",log:"proforma PI00012 ∈ Buyer X ✓"},
+      {e:"🔢",t:"Auto receive number",s:"SR00031 · stock per buyer / product / type",log:"receive_no = SR00031"} ],
+    wrong:{at:2, err:"Proforma invoice must belong to the selected buyer.", fix:"Correct buyer's PI selected → link ✓"} },
+  { name:"Proforma Office", short:"Proforma", icon:"📄", color:"#c4b5fd", agent:"Order Agent · Planning",
+    zone:{x:510,y:370,w:250,h:270}, out:"PI00012 · in progress → ready to invoice", cargo:"📄", ctext:"PI00012",
+    does:"The commercial team's office: buyer inquiries become proforma invoices, and each order's raw-material need is planned.",
+    steps:[
+      {e:"📨",t:"Buyer inquiry confirmed",s:"Only confirmed inquiries transfer",log:"inquiry status = confirmed ✓"},
+      {e:"📄",t:"Auto proforma number",s:"PI00012 · one PI per inquiry",log:"proforma_no = PI00012"},
+      {e:"🧮",t:"Raw-material need per item",s:"net kg ÷ yield → RM kg · suggested grade",log:"rm_needed_kg + suggested_rm_grade filled"},
+      {e:"📊",t:"Order status",s:"draft → confirmed → in progress",log:"stored 400 kg vs requested → in progress"} ],
+    wrong:{at:0, err:"Only confirmed buyer inquiries can be transferred.", fix:"Sales confirms the inquiry → transfer ✓"} },
+  { name:"Dispatch Bay · Sales Invoice", short:"Dispatch", icon:"🧾", color:"#86efac", agent:"Allocator Agent · Tool Use",
+    zone:{x:780,y:460,w:460,h:180}, out:"Final invoice SI00042 · ready to ship", cargo:"🧾", ctext:"SI00042",
+    does:"Pallets are staged at the dock doors; the invoice is checked against store stock and allocated oldest lot first.",
+    steps:[
+      {e:"📊",t:"Available stock for buyer",s:"Stored − already invoiced",log:"available = 950 kg"},
+      {e:"🧾",t:"Validate invoice lines",s:"Weight > 0 and ≤ available",log:"900 kg ≤ 950 kg ✓ · currency synced"},
+      {e:"🔁",t:"FIFO lot allocation",s:"Oldest store lot first",log:"SR00031 600 kg + SR00034 300 kg"},
+      {e:"📑",t:"Shipping documents",s:"LC · vessel · port of loading Chittagong",log:"LC, PO, vessel, ports saved"},
+      {e:"🏁",t:"Final invoice issued",s:"SI00042 · audit logged",log:"invoice_no = SI00042 · totals recalculated"} ],
+    wrong:{at:1, err:"Line 1: weight 1200 KG exceeds available store stock (950 KG).", fix:"Quantity corrected to 900 kg → stock check ✓"} }
+];
+const FT_W = 1300, FT_H = 900, CARTONS = 12;
+const OUT_PATH = "M -140 520 L 20 520 L 272 520";
+const IN_PATH  = "M 312 520 L 395 520 L 395 240 L 540 215 L 980 215 L 1130 215 L 1130 300 L 1130 455 L 640 455 L 640 510 L 780 560 L 1010 560";
+const ftEl = $("#ft"), ftWorld = $("#ftWorld"), ftScene = $("#ftScene"), ftPop = $("#ftPop"), ftHud = $("#ftHud"), ftTl = $("#ftTl");
+const ftS = {tok:0, paused:false, speed:1, running:false, inside:false, stats:{}, done:new Set(), cargo:"Empty truck", now:"Outside the gate"};
+const ftSec = [];             // per section: {zone, sign, items:[elements that switch on]}
+let ftTruck, ftCargo, ftGuard, ftGate, ftDoor, ftShip, ftHorn, ftOutP, ftInP, ftTrail, ftInLen, ftOutLen, ftForklift;
+const ftStops = [], ftLabour = [], ftShipSlots = [];
+
+// ---------- builders
+const px = v => typeof v === "number" ? v + "px" : v;
+function faces(w, d, h, topCls=""){
+  const H = px(h);
+  return `<div class="fc top ${topCls}" style="width:${w}px;height:${d}px;transform:translateZ(${H})"></div>
+    <div class="fc fr" style="width:${w}px;height:${H};top:calc(${d}px - ${H})"></div>
+    <div class="fc bk" style="width:${w}px;height:${H};top:calc(0px - ${H})"></div>
+    <div class="fc rt" style="width:${H};height:${d}px;left:calc(${w}px - ${H})"></div>
+    <div class="fc lf" style="width:${H};height:${d}px;left:calc(0px - ${H})"></div>`;
+}
+function box(parent, x, y, w, d, h, color, o={}){
+  const el = document.createElement("div");
+  el.className = "bx " + (o.cls || "");
+  el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${d}px;--bc:${color}` + (o.z ? `;transform:translateZ(${o.z}px)` : "");
+  el.innerHTML = faces(w, d, o.h || h, o.top || "");
+  (parent || ftWorld).appendChild(el);
+  if (o.sec != null) ftSec[o.sec].items.push(el);
+  return el;
+}
+function bb(x, y, z, html, cls="", sec=null, parent=null){
+  const d = document.createElement("div"); d.className = "bb " + cls;
+  d.style.left = x + "px"; d.style.top = y + "px"; d.style.setProperty("--z", z + "px");
+  d.innerHTML = `<div class="bbi">${html}</div>`; (parent || ftWorld).appendChild(d);
+  if (sec != null) ftSec[sec].items.push(d);
+  return d;
+}
+function ground(x, y, w, h, cls, style=""){
+  const d = document.createElement("div"); d.className = "flat " + cls;
+  d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}`; ftWorld.appendChild(d); return d;
+}
+const fe = (e, cls="") => `<span class="fe ${cls}">${e}</span>`;
+const mtag = t => `<span class="mtag">${t}</span>`;
+
+// ---------- build the factory
+(function buildFactory(){
+  FT.forEach(() => ftSec.push({items:[]}));
+  // ground: yard road, hall floor, dock apron, sea
+  ground(-140, 495, 440, 50, "yardroad");
+  ground(300, 80, 940, 560, "hallfloor");
+  ground(300, 650, 990, 150, "apron");
+  const sea = document.createElement("div"); sea.className = "sea"; ftWorld.appendChild(sea);
+  // section floor zones
+  FT.forEach((s, i) => {
+    const z = document.createElement("div"); z.className = "zone"; z.style.cssText = `left:${s.zone.x+6}px;top:${s.zone.y+6}px;width:${s.zone.w-12}px;height:${s.zone.h-12}px;--zc:${s.color}`;
+    z.onclick = () => ftShowSection(i); ftWorld.appendChild(z); ftSec[i].zone = z;
+  });
+  // route of the batch inside the hall
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "ft-road"); svg.setAttribute("width", FT_W); svg.setAttribute("height", FT_H);
+  svg.innerHTML = `<path class="rp" d="${IN_PATH}"/><path class="rt" id="ftTrail" d="${IN_PATH}"/><path id="ftOutP" d="${OUT_PATH}" fill="none"/>`;
+  ftWorld.appendChild(svg);
+  ftTrail = $("#ftTrail"); ftOutP = $("#ftOutP"); ftInLen = ftTrail.getTotalLength(); ftOutLen = ftOutP.getTotalLength();
+  ftTrail.style.strokeDasharray = ftInLen; ftTrail.style.strokeDashoffset = ftInLen;
+
+  // compound: fence, sliding gate, guard house, trees
+  box(null, 14, 20, 6, 460, 22, "#9ca3af"); box(null, 14, 580, 6, 210, 22, "#9ca3af");
+  box(null, 20, 14, 1270, 6, 22, "#9ca3af"); box(null, 1284, 20, 6, 770, 22, "#9ca3af");
+  ftGate = box(null, 12, 482, 10, 96, 30, "#f59e0b", {cls:"gate"}); ftGate.style.transition = "top 1.2s ease";
+  box(null, 40, 590, 60, 56, 46, "#e2e8f0", {cls:"wall"});
+  ftGuard = bb(70, 575, 46, `<div class="gpost"><div class="gb">👮 gate check</div>${fe("👮","big")}</div>`);
+  bb(110, 470, 0, fe("🚧"));
+  [[60,60],[180,60],[60,200],[180,200],[60,330],[180,380],[60,740],[200,740]].forEach(([x,y]) => bb(x, y, 0, `<span class="tree">🌳</span>`));
+
+  // hall walls: back walls (north, east) always tall; near walls (west, south) drop when we go inside
+  box(null, 290, 70, 960, 10, 104, "var(--wall)", {cls:"wall"});                 // north
+  box(null, 1240, 80, 10, 570, 104, "var(--wall)", {cls:"wall"});                // east
+  box(null, 290, 80, 10, 390, "var(--wh)", "var(--wall)", {cls:"wall near"});    // west (above door)
+  box(null, 290, 570, 10, 80, "var(--wh)", "var(--wall)", {cls:"wall near"});    // west (below door)
+  ftDoor = box(null, 290, 470, 10, 100, 70, "#64748b", {cls:"rdoor near"});
+  box(null, 300, 640, 940, 10, "var(--wh)", "var(--wall)", {cls:"wall near"});   // south
+  const roof = document.createElement("div"); roof.className = "roof";
+  roof.style.cssText = "left:290px;top:70px;width:960px;height:580px"; roof.innerHTML = "<span>SHRIMP &amp; FISH</span>";
+  roof.onclick = () => { if (!ftS.running) ftInside(true); };
+  ftWorld.appendChild(roof);
+  bb(300, 650, 112, `<div class="bigsign"><div class="sign"><span>🦐</span>SHRIMP &amp; FISH PROCESSING PLANT</div></div>`, "out");
+
+  // 1 · Receiving bay: platform scale, crates, ice
+  box(null, 320, 420, 110, 80, 6, "#9ca3af", {sec:0});
+  bb(375, 460, 8, `<span class="disp">600.0 kg</span>`, "inn", 0);
+  [[350,550],[384,550],[350,582],[384,582]].forEach(([x,y]) => box(null, x, y, 30, 26, 18, "#2563eb", {sec:0}));
+  box(null, 350, 550, 30, 26, 18, "#1d4ed8", {z:18}); box(null, 384, 582, 30, 26, 18, "#1d4ed8", {z:18});
+  box(null, 430, 550, 40, 60, 22, "#e0f2fe", {top:"t-frost"}); bb(450, 580, 24, fe("🧊"), "inn");
+  bb(460, 470, 0, fe("👷","act"), "inn", 0); bb(330, 620, 0, mtag("Platform scale · crates · ice"), "inn");
+
+  // 2 · QC laboratory: glass room, benches, microscope, samples
+  box(null, 300, 356, 120, 6, 60, "#bae6fd", {cls:"glass"}); box(null, 486, 80, 6, 200, 60, "#bae6fd", {cls:"glass"});
+  box(null, 316, 96, 156, 40, 30, "#f1f5f9", {sec:1}); box(null, 316, 180, 40, 150, 30, "#f1f5f9", {sec:1});
+  bb(345, 116, 30, fe("🔬"), "inn"); bb(395, 116, 30, fe("🧪"), "inn"); bb(445, 116, 30, fe("💻"), "inn"); bb(336, 260, 30, fe("🦐"), "inn");
+  bb(410, 200, 0, fe("🧑‍🔬","act"), "inn", 1); bb(420, 300, 0, fe("🧑‍🔬","act"), "inn", 1);
+  bb(400, 345, 0, mtag("Lab bench · microscope · samples"), "inn");
+
+  // 3 · Processing line: conveyor + washer, grader, peeler, IQF tunnel, metal detector, packing
+  box(null, 520, 200, 470, 28, 24, "#94a3b8", {top:"t-belt", sec:2});
+  box(null, 540, 160, 70, 108, 44, "#60a5fa", {top:"t-water", sec:2});   bb(575, 214, 70, mtag("Washer"), "inn");
+  box(null, 640, 166, 70, 96, 56, "#fbbf24", {top:"t-roller", sec:2});   bb(675, 214, 82, mtag("Grader"), "inn");
+  box(null, 740, 172, 60, 84, 50, "#a78bfa", {sec:2});                   bb(770, 214, 76, mtag("Peeler"), "inn");
+  box(null, 830, 160, 100, 108, 62, "#e0f2fe", {top:"t-frost", sec:2}); bb(880, 214, 88, mtag("IQF freezer −40 °C"), "inn");
+  bb(860, 190, 62, `<span class="mist">❄️</span>`, "inn", 2); bb(900, 230, 62, `<span class="mist">❄️</span>`, "inn", 2);
+  box(null, 944, 190, 8, 8, 54, "#64748b"); box(null, 944, 232, 8, 8, 54, "#64748b"); box(null, 944, 190, 8, 50, 8, "#64748b", {z:54});
+  bb(948, 214, 70, mtag("Metal detector"), "inn");
+  box(null, 958, 262, 40, 60, 28, "#a16207", {sec:2}); bb(978, 292, 28, fe("📦"), "inn");
+  box(null, 556, 100, 46, 22, 40, "#334155"); bb(579, 111, 40, fe("🖥️"), "inn");
+  bb(600, 300, 0, fe("👷","act"), "inn", 2); bb(690, 300, 0, fe("👷","act"), "inn", 2); bb(790, 300, 0, fe("👷","act"), "inn", 2); bb(985, 240, 28, fe("🦾","act"), "inn", 2);
+
+  // 4 · Cold store: insulated low walls, racks of cartons, temperature display, forklift
+  box(null, 1014, 80, 6, 250, 34, "#f8fafc"); box(null, 1014, 400, 6, 40, 34, "#f8fafc"); box(null, 1020, 436, 220, 6, 34, "#f8fafc");
+  [1050, 1110, 1170].forEach(x => box(null, x, 110, 26, 150, 86, "#cbd5e1", {cls:"rack", sec:3}));
+  bb(1040, 380, 40, `<span class="disp">❄️ −18.0 °C</span>`, "inn");
+  bb(1210, 320, 0, fe("👷","act"), "inn", 3);
+  ftForklift = bb(1090, 340, 0, fe("🚜","big act"), "inn", 3);
+  bb(1130, 300, 92, mtag("Racks · Cold Store 1"), "inn");
+
+  // 5 · Proforma office: glass partition, desks, computers, printer, staff
+  box(null, 510, 366, 250, 6, 50, "#bae6fd", {cls:"glass"}); box(null, 756, 372, 6, 150, 50, "#bae6fd", {cls:"glass"});
+  [[530,410],[630,410],[530,520],[630,520]].forEach(([x,y]) => { box(null, x, y, 76, 40, 26, "#a16207", {sec:4}); box(null, x+28, y+48, 18, 18, 16, "#1f2937"); bb(x+38, y+20, 26, fe("💻"), "inn"); });
+  bb(735, 600, 0, fe("🖨️"), "inn"); bb(580, 470, 0, fe("🧑‍💼","act"), "inn", 4); bb(680, 580, 0, fe("🧑‍💼","act"), "inn", 4);
+  bb(640, 390, 54, `<span class="disp">PI00012 · in progress</span>`, "inn");
+
+  // 6 · Dispatch bay: carton pallets, invoice desk, labour team
+  [[810,490],[880,490],[810,560],[950,490]].forEach(([x,y]) => box(null, x, y, 60, 50, 38, "#d6a26b", {cls:"carton", sec:5}));
+  box(null, 1150, 480, 66, 40, 26, "#a16207", {sec:5}); bb(1170, 500, 26, fe("💻"), "inn"); bb(1200, 500, 26, fe("🧾"), "inn");
+  bb(1180, 560, 0, fe("🧑‍💼","act"), "inn", 5);
+  for (let k=0; k<4; k++){
+    const l = bb(980 + k*28, 610, 0, `<div class="lab"><span class="box">📦</span>${fe("👷")}</div>`, "inn");
+    l.home = {x:980 + k*28, y:610}; ftLabour.push(l);
+  }
+
+  // dock: bollards, containers, crane, gangway, ship
+  [700, 900, 1100].forEach(x => box(null, x, 784, 10, 10, 14, "#111827"));
+  box(null, 1150, 680, 96, 38, 36, "#f97316", {cls:"cont"}); box(null, 1150, 722, 96, 38, 36, "#2563eb", {cls:"cont"}); box(null, 1150, 680, 96, 38, 36, "#16a34a", {cls:"cont", z:36});
+  bb(1255, 760, 0, `<span style="font-size:58px">🏗️</span>`);
+  box(null, 995, 790, 30, 30, 4, "#a16207");
+  ftShip = document.createElement("div"); ftShip.className = "shipg bob"; ftShip.style.left = "860px"; ftShip.style.top = "818px"; ftWorld.appendChild(ftShip);
+  box(ftShip, 0, 0, 330, 62, 30, "#b91c1c");
+  box(ftShip, 0, 0, 330, 62, 4, "#e5e7eb", {z:30});
+  box(ftShip, 264, 8, 54, 46, 46, "#f8fafc", {z:30}); box(ftShip, 284, 24, 16, 16, 26, "#1f2937", {z:76});
+  for (let r=0; r<2; r++) for (let c=0; c<6; c++) ftShipSlots.push({x:14 + c*40, y:6 + r*27});
+  bb(150, 70, 0, mtag("MV Bay Star · Chittagong"), "", null, ftShip);
+  ftHorn = bb(292, 30, 110, `<span class="horn">📯</span>`, "", null, ftShip);
+
+  // truck outside, cargo token inside
+  const p0 = ftOutP.getPointAtLength(0);
+  ftTruck = bb(p0.x, p0.y, 0, `<div class="truck"><span class="tk">🚚</span><em>Supplier A · RM</em></div>`);
+  ftCargo = bb(312, 520, 6, `<div class="cargo"><span class="ck">🧺</span><em>RM</em></div>`, "inn");
+  ftCargo.style.display = "none";
+
+  // section signs (clickable) and stops on the route
+  const nearest = (x, y) => { let best = 0, bd = 1e9; for (let L=0; L<=ftInLen; L+=4){ const p = ftTrail.getPointAtLength(L); const dd = (p.x-x)**2 + (p.y-y)**2; if (dd < bd){ bd = dd; best = L; } } return best; };
+  const stopPts = [[395,520],[395,240],[540,215],[1130,300],[640,510],[1010,560]];
+  FT.forEach((s, i) => {
+    const sg = bb(s.zone.x + s.zone.w/2, s.zone.y + s.zone.h/2, 128, `<div class="sign"><span>${s.icon}</span><div><small>${pad2(i+1)}</small> ${s.short}</div></div>`, "zs inn");
+    sg.querySelector(".bbi").onclick = () => ftShowSection(i); ftSec[i].sign = sg;
+    ftStops.push(nearest(...stopPts[i]));
+  });
+  ftSec[2].end = nearest(980, 215);
+
+  ftTl.innerHTML = FT.map((s, i) => `${i ? '<span class="tl-ar">→</span>' : ""}<div class="chip" data-i="${i}"><span class="ci" style="--pc:${s.color}">${s.icon}</span>${pad2(i+1)} · ${s.short}<span class="lk"></span></div>`).join("")
+    + `<span class="tl-ar">→</span><div class="chip" data-i="ship"><span class="ci" style="--pc:#7dd3fc">🚢</span>Shipment<span class="lk"></span></div>`;
+  ftTl.querySelectorAll(".chip").forEach(c => c.onclick = () => { if (c.dataset.i !== "ship") ftShowSection(+c.dataset.i); });
+})();
+
+// ---------- camera (isometric projection of a world point to the screen centre)
+function ftCam(x, y, s, instant, ox=0){
+  const cx = x - FT_W/2, cy = y - FT_H/2;
+  const dx = 0.7071*(cx + cy), dy = 0.35355*(-cx + cy);
+  ftWorld.style.transition = instant ? "none" : `transform ${1.3*ftS.speed}s cubic-bezier(.4,0,.2,1)`;
+  ftWorld.style.transform = `translate(${-dx*s + ox}px,${-dy*s + 50*s}px) scale(${s}) rotateX(60deg) rotateZ(-45deg)`;
+}
+const ftFit = () => Math.min(ftScene.clientWidth / 1650, ftScene.clientHeight / 960, 1.0);
+const ftPopW = () => ftScene.clientWidth > 900 ? Math.min(400, ftScene.clientWidth*0.42) : 0;
+const ftOverview = (instant, ox=0) => ftCam(FT_W/2 + 40, FT_H/2 - 20, ftFit() * (ox ? 0.9 : 1), instant, ox);
+const ftK = () => Math.min(1, ftScene.clientWidth / 1440, ftScene.clientHeight / 700);
+const ftLook = (x, y, zoom, instant) => ftCam(x, y, zoom * ftK(), instant, -ftPopW()/2);
+const ftFocus = i => { const z = FT[i].zone; ftLook(z.x + z.w/2, z.y + z.h/2, i === 2 ? 1.0 : 1.25); };
+
+// ---------- timing helpers (pause- and cancel-aware)
+async function fw(ms, tok){
+  let t = 0; const total = ms * ftS.speed;
+  while (t < total){ if (tok !== ftS.tok) throw CANCEL; await sleep(40); if (!ftS.paused) t += 40; }
+}
+function ftAnim(ms, tok, step){
+  return new Promise((res, rej) => {
+    const total = ms * ftS.speed; let t = 0, last = performance.now();
+    const f = now => {
+      if (tok !== ftS.tok) return rej(CANCEL);
+      if (!ftS.paused) t += now - last; last = now;
+      const k = Math.min(1, t/total); step(k < .5 ? 2*k*k : 1 - Math.pow(-2*k+2, 2)/2, k);
+      k < 1 ? requestAnimationFrame(f) : res();
+    };
+    requestAnimationFrame(f);
+  });
+}
+const place = (el, x, y) => { el.style.left = x + "px"; el.style.top = y + "px"; };
+async function ftAlong(path, el, L0, L1, ms, tok, trail){
+  const mv = el.querySelector(".truck,.cargo"); mv && mv.classList.add("move");
+  await ftAnim(ms, tok, e => {
+    const p = path.getPointAtLength(L0 + (L1 - L0)*e); place(el, p.x, p.y);
+    if (trail) ftTrail.style.strokeDashoffset = ftInLen - (L0 + (L1 - L0)*e);
+  });
+  mv && mv.classList.remove("move");
+}
+async function ftMove(el, x1, y1, ms, tok){
+  const x0 = parseFloat(el.style.left), y0 = parseFloat(el.style.top);
+  await ftAnim(ms, tok, e => place(el, x0 + (x1-x0)*e, y0 + (y1-y0)*e));
+}
+
+// ---------- HUD, popup, timeline, sections
+function ftHudPaint(){
+  const S = ftS.stats, steps = FT.reduce((a, b) => a + b.steps.length, 0);
+  ftHud.innerHTML = `<div class="ht">🏭 Shrimp &amp; Fish Processing Plant</div>
+    <div class="now">${ftS.now}</div><div class="cg">📦 Batch: <b>${ftS.cargo}</b></div>
+    <div class="hs"><div><b>${S.proc||0}/${FT.length}</b><small>Sections done</small></div><div><b>${S.steps||0}/${steps}</b><small>Steps done</small></div>
+    <div><b>${S.caught||0}</b><small>Mistakes stopped</small></div><div><b>${S.loaded||0}/${CARTONS}</b><small>Cartons on ship</small></div></div>
+    ${ftS.running ? "" : `<div class="hint">${ftS.inside ? "👆 Click any section to see its steps" : "👆 Press ▶ Start tour, or 🚪 Enter factory to explore"}</div>`}`;
+}
+function ftChip(i, cls){ const c = ftTl.querySelector(`.chip[data-i="${i}"]`); if (c) c.className = "chip " + cls; }
+function ftSecState(i, st){
+  const S = ftSec[i];
+  S.zone.classList.toggle("active", st === "on"); S.zone.classList.toggle("done", st === "done");
+  S.sign.classList.toggle("on", st === "on"); S.sign.classList.toggle("fin", st === "done");
+  S.items.forEach(el => el.classList.toggle("on", st === "on"));
+}
+function ftPopHead(i, extra=""){
+  const s = FT[i];
+  return `<div class="ph"><div class="pic" style="--pc:${s.color}">${s.icon}</div>
+      <div><small>SECTION ${pad2(i+1)} / ${pad2(FT.length)}</small><b>${s.name}</b><span class="agchip">🤖 ${s.agent}</span></div></div>${extra}`;
+}
+function ftPopOpen(i){
+  ftPop.innerHTML = ftPopHead(i) + `<div class="pbar"><i></i></div><ol class="psteps"></ol><div class="plog">agent starting…</div><div class="pout"></div>`;
+  ftPop.classList.add("show");
+}
+const ftPopClose = () => ftPop.classList.remove("show");
+function ftLog(t){ const l = $(".plog", ftPop); if (l) l.textContent = t; }
+function ftInside(on, instant){
+  ftS.inside = on; ftWorld.classList.toggle("inside", on);
+  $("#ftEnter").textContent = on ? "🏠 Outside view" : "🚪 Enter factory";
+  if (!ftS.running) { ftOverview(instant); ftHudPaint(); }
+}
+
+// click a section (no tour running): show its steps, done or ready
+function ftShowSection(i){
+  if (ftS.running) return;
+  if (!ftS.inside) ftInside(true);
+  const s = FT[i], done = ftS.done.has(i);
+  ftSec.forEach(S => S.zone.classList.remove("sel")); ftSec[i].zone.classList.add("sel");
+  ftFocus(i);
+  ftPop.innerHTML = `<button class="x" aria-label="Close">✕</button>` + ftPopHead(i,
+      `<div class="pstate ${done ? "ok" : ""}">${done ? "✓ All steps completed in the last tour" : "Steps this section runs automatically"}</div>`)
+    + `<div class="plog" style="font-family:inherit">${s.does}</div>
+    <ol class="psteps">${s.steps.map((p, k) => `<li class="ps ${done ? "ok" : "idle"}" style="animation-delay:${k*0.09}s"><span class="n">${k+1}</span><span class="pe">${p.e}</span><div><b>${p.t}</b><span>${p.s}</span></div><span class="st"></span><div class="msg l">${p.log}</div></li>`).join("")}</ol>
+    <div class="pguard">🛡 <b>Guard:</b> if the input is wrong at step ${s.wrong.at+1}, the system stops it: <i>“${s.wrong.err}”</i></div>
+    <div class="pout show">📦 Output → ${s.out}<small>${done ? "Produced in the last tour" : "What this section hands to the next one"}</small></div>`;
+  ftPop.classList.add("show");
+  $(".x", ftPop).onclick = () => { ftPopClose(); ftSec[i].zone.classList.remove("sel"); ftOverview(false); };
+}
+
+function ftReset(){
+  ftS.tok++; ftS.running = false; ftS.paused = false; ftEl.classList.remove("paused"); ftS.stats = {}; ftS.done = new Set();
+  ftS.cargo = "Supplier A · RM on truck"; ftS.now = "Outside the gate";
+  $("#ftPause").textContent = "❚❚ Pause";
+  FT.forEach((_, i) => { ftSecState(i, ""); ftChip(i, ""); ftSec[i].zone.classList.remove("sel"); }); ftChip("ship", "");
+  const p0 = ftOutP.getPointAtLength(0); place(ftTruck, p0.x, p0.y); ftTruck.style.display = "";
+  ftCargo.style.display = "none"; place(ftCargo, 312, 520); ftCargo.style.setProperty("--z", "6px");
+  ftTrail.style.strokeDashoffset = ftInLen;
+  ftGate.style.top = "482px"; ftDoor.classList.remove("open");
+  ftGuard.querySelector(".gpost").className = "gpost";
+  place(ftForklift, 1090, 340);
+  ftLabour.forEach(l => { place(l, l.home.x, l.home.y); $(".lab", l).className = "lab"; });
+  ftShip.querySelectorAll(".bx.cargoc").forEach(c => c.remove()); place(ftShip, 860, 818);
+  $(".horn", ftHorn).classList.remove("on");
+  ftScene.querySelectorAll(".cf").forEach(c => c.remove());
+  ftPopClose(); ftInside(false, true); ftHudPaint();
+}
+
+// ---------- the tour
+async function ftRun(mode){
+  ftReset();
+  const tok = ftS.tok; ftS.running = true; ftHudPaint();
+  const G = ftGuard.querySelector(".gpost"), gb = $(".gb", G);
+  try {
+    // outside: gate check
+    ftS.now = "🚚 Supplier truck at the gate"; ftHudPaint();
+    ftLook(40, 520, 1.3);
+    await ftAlong(ftOutP, ftTruck, 0, 150, 1500, tok);
+    G.classList.add("talk", "scan"); gb.textContent = "👮 checking gate pass…";
+    await fw(1100, tok);
+    G.classList.remove("scan"); G.classList.add("ok"); gb.textContent = "✓ Gate pass OK · Supplier A";
+    ftGate.style.top = "578px";
+    await fw(900, tok);
+    ftS.now = "→ driving to the receiving door"; ftHudPaint();
+    ftLook(240, 520, 1.25);
+    await ftAlong(ftOutP, ftTruck, 150, ftOutLen, 1500, tok);
+    G.classList.remove("talk");
+    ftDoor.classList.add("open");
+    await fw(700, tok);
+    // go inside
+    ftS.now = "🏭 Entering the factory"; ftHudPaint();
+    ftWorld.classList.add("inside"); ftS.inside = true; $("#ftEnter").textContent = "🏠 Outside view";
+    ftOverview(false, -ftPopW()/2);
+    await fw(1500, tok);
+    ftCargo.style.display = ""; $(".ck", ftCargo).textContent = "🧺"; $("em", ftCargo).textContent = "RM unloading";
+
+    let L = 0;
+    for (let i=0; i<FT.length; i++){
+      const s = FT[i];
+      ftS.now = `→ moving to ${pad2(i+1)} · ${s.short}`; ftHudPaint();
+      ftFocus(i);
+      await ftAlong(ftTrail, ftCargo, L, ftStops[i], i === 0 ? 900 : 1500, tok, true); L = ftStops[i];
+      ftSecState(i, "on"); ftChip(i, "active"); ftS.now = `⚙️ ${pad2(i+1)} · ${s.name}`; ftHudPaint();
+      if (s.line) ftCargo.style.setProperty("--z", "28px");
+      if (i === 5) ftMove(ftForklift, 1150, 430, 2200, tok).catch(() => {});
+      ftPopOpen(i);
+      await fw(600, tok);
+      const list = $(".psteps", ftPop), bar = $(".pbar i", ftPop);
+      for (let k=0; k<s.steps.length; k++){
+        const p = s.steps[k], li = document.createElement("li");
+        li.className = "ps run";
+        li.innerHTML = `<span class="n">${k+1}</span><span class="pe">${p.e}</span><div><b>${p.t}</b><span>${p.s}</span></div><span class="st"></span>`;
+        list.appendChild(li); ftPop.scrollTop = ftPop.scrollHeight;
+        ftLog(p.log.split("·")[0].trim() + " …");
+        if (s.line){                                        // batch rides the conveyor through the machines
+          const L1 = ftStops[i] + (ftSec[2].end - ftStops[i]) * (k+1) / s.steps.length;
+          await ftAlong(ftTrail, ftCargo, L, L1, 820, tok, true); L = L1;
+          if (k === 1) $(".ck", ftCargo).textContent = "🦐";
+          if (k === s.steps.length-1) $(".ck", ftCargo).textContent = "📦";
+        } else await fw(820, tok);
+        if (mode === "bad" && s.wrong.at === k){
+          li.className = "ps bad";
+          li.insertAdjacentHTML("beforeend", `<div class="msg e">✗ ${s.wrong.err}</div>`);
+          ftLog("guard caught a wrong input · section stopped");
+          ftS.stats.caught = (ftS.stats.caught||0) + 1; ftHudPaint();
+          await fw(1700, tok);
+          li.insertAdjacentHTML("beforeend", `<div class="msg f">🔧 ${s.wrong.fix}</div>`);
+          ftLog("fixed · retrying step " + (k+1));
+          await fw(1200, tok);
+        }
+        li.className = "ps ok"; ftLog(p.log);
+        bar.style.width = ((k+1)/s.steps.length*100) + "%";
+        ftS.stats.steps = (ftS.stats.steps||0) + 1; ftHudPaint();
+        await fw(240, tok);
+      }
+      const out = $(".pout", ftPop);
+      out.innerHTML = `📦 Output → ${s.out}<small>${i < FT.length-1 ? "Moving on to " + FT[i+1].short + "…" : "Calling the labour team to load the ship…"}</small>`;
+      out.classList.add("show"); ftPop.scrollTop = ftPop.scrollHeight;
+      $(".ck", ftCargo).textContent = i === 2 ? "📦" : s.cargo; $("em", ftCargo).textContent = s.ctext;
+      if (s.line) ftCargo.style.setProperty("--z", "6px");
+      ftS.cargo = s.ctext;
+      await fw(1300, tok);
+      ftSecState(i, "done"); ftChip(i, "done"); ftS.done.add(i);
+      ftS.stats.proc = (ftS.stats.proc||0) + 1; ftHudPaint();
+      ftPopClose(); await fw(400, tok);
+    }
+    await ftShipment(tok);
+  } catch(e){ if (e !== CANCEL) throw e; }
+}
+
+// labour loads the ship, then the ship sails
+async function ftShipment(tok){
+  ftChip("ship", "active");
+  ftS.now = "🚢 Shipment · labour loading MV Bay Star"; ftHudPaint();
+  ftLook(1010, 720, 1.15);
+  ftPop.innerHTML = `<div class="ph"><div class="pic" style="--pc:#7dd3fc">🚢</div>
+      <div><small>SHIPMENT</small><b>Loading MV Bay Star</b><span class="agchip">👷 Labour team × 4 · invoice SI00042</span></div></div>
+    <div class="pbar"><i></i></div>
+    <div class="loadc"><span id="ftLoaded">0</span><small>/ ${CARTONS} cartons loaded</small></div>
+    <ol class="psteps"><li class="ps run"><span class="n">1</span><span class="pe">👷</span><div><b>Labour team ready at the dock</b><span>Cartons for invoice SI00042</span></div><span class="st"></span></li></ol>
+    <div class="plog">loading…</div>`;
+  ftPop.classList.add("show");
+  const list = $(".psteps", ftPop), bar = $(".pbar i", ftPop);
+  await fw(900, tok);
+  list.firstElementChild.className = "ps ok";
+  list.insertAdjacentHTML("beforeend", `<li class="ps run"><span class="n">2</span><span class="pe">📦</span><div><b>Carrying cartons on board</b><span>Gangway → ship deck</span></div><span class="st"></span></li>`);
+  let loaded = 0;
+  const trip = async (l, k) => {
+    const lab = $(".lab", l);
+    for (let t=0; t<CARTONS/ftLabour.length; t++){
+      lab.classList.add("carry", "walk");
+      await ftMove(l, 1010, 812, 1300 + k*90, tok);
+      lab.classList.remove("carry");
+      const slot = ftShipSlots[loaded++];
+      box(ftShip, slot.x, slot.y, 34, 22, 18, ["#f97316","#2563eb","#16a34a","#eab308"][loaded % 4], {cls:"cont cargoc", z:34});
+      ftS.stats.loaded = loaded; $("#ftLoaded").textContent = loaded; bar.style.width = (loaded/CARTONS*100) + "%"; ftHudPaint();
+      ftLog(`carton ${loaded}/${CARTONS} on board`);
+      await ftMove(l, l.home.x, l.home.y, 1100 + k*90, tok);
+      lab.classList.remove("walk");
+      await fw(120 + k*60, tok);
+    }
+  };
+  await Promise.all(ftLabour.map((l, k) => fw(k*350, tok).then(() => trip(l, k))));
+  list.lastElementChild.className = "ps ok";
+  list.insertAdjacentHTML("beforeend", `<li class="ps ok"><span class="n">3</span><span class="pe">🔒</span><div><b>Hatch closed · bill of lading ready</b><span>Port of loading: Chittagong</span></div><span class="st"></span></li>`);
+  await fw(700, tok);
+  list.insertAdjacentHTML("beforeend", `<li class="ps run"><span class="n">4</span><span class="pe">📯</span><div><b>Ship departing</b><span>Bon voyage · invoice SI00042 with the cargo</span></div><span class="st"></span></li>`);
+  $(".horn", ftHorn).classList.add("on");
+  ftLog("all cartons loaded · ship departing");
+  await fw(1200, tok);
+  ftLook(1250, 800, 0.95);
+  await ftMove(ftShip, 1750, 818, 4200, tok);
+  list.lastElementChild.className = "ps ok";
+  ftChip("ship", "done");
+  await ftFinale(tok);
+}
+
+async function ftFinale(tok){
+  const S = ftS.stats;
+  ftS.now = "🏁 Shipped · gate to final invoice complete"; ftHudPaint();
+  ftPopClose(); await fw(400, tok);
+  ftOverview(false, -ftPopW()/2);
+  ftPop.innerHTML = `<button class="x" aria-label="Close">✕</button><div class="ph"><div class="pic" style="--pc:#86efac">🏁</div>
+      <div><small>FACTORY FLOW COMPLETE</small><b>Gate to shipped invoice</b><span class="agchip">🤖 6 agents · 👷 4 labour · 🚢 1 ship</span></div></div>
+    <div class="chain">${["🚚 RM 600 kg · B042","🔬 GRN 612 kg","⚙️ FG 400 kg","❄️ SR00031","📄 PI00012","🧾 SI00042","🚢 Shipped"].map((c, j) => `${j ? "<i>→</i>" : ""}<span style="animation-delay:${j*.15}s">${c}</span>`).join("")}</div>
+    <div class="pout show">✓ ${S.steps} steps run automatically · ${S.loaded} cartons loaded · ${S.caught ? S.caught + " mistakes stopped and fixed" : "no mistakes"}
+      <small>One batch traced from the supplier's truck at the gate to the ship leaving Chittagong. Click any section now to see its completed steps.</small></div>`;
+  ftPop.classList.add("show");
+  $(".x", ftPop).onclick = () => { ftPopClose(); ftOverview(false); };
+  const colors = ["#d61fd0","#34d399","#fbbf24","#60a5fa","#f472b6","#a78bfa"];
+  for (let c=0; c<70; c++){
+    const cf = document.createElement("span"); cf.className = "cf";
+    cf.style.left = Math.random()*100 + "%"; cf.style.background = colors[c % colors.length];
+    cf.style.animationDuration = (2.2 + Math.random()*2.2) + "s"; cf.style.animationDelay = (Math.random()*0.8) + "s";
+    ftScene.appendChild(cf);
+  }
+  ftS.running = false; ftHudPaint();
+}
+
+// ---------- open / close / controls
+function openFT(){
+  if (!ffEl.hidden) closeFF();
+  ftEl.hidden = false; document.body.style.overflow = "hidden";
+  if (!location.hash.startsWith("#tour")) history.replaceState(null, "", "#tour");
+  globalTok++; playing = false;
+  requestAnimationFrame(() => { if (!ftS.running) ftReset(); });
+}
+function closeFT(){
+  ftS.tok++; ftS.running = false; ftEl.hidden = true; document.body.style.overflow = "";
+  history.replaceState(null, "", location.pathname + location.search);
+}
+function ftTogglePause(){
+  if (!ftS.running) return;
+  ftS.paused = !ftS.paused; ftEl.classList.toggle("paused", ftS.paused);
+  $("#ftPause").textContent = ftS.paused ? "▶ Resume" : "❚❚ Pause";
+}
+$("#openFT").onclick = openFT;
+$("#ffToTour").onclick = () => { closeFF(); openFT(); };
+$("#ftToExplorer").onclick = closeFT;
+$("#ftToLive").onclick = () => { closeFT(); openFF(); };
+$("#ftRun").onclick = () => ftRun("ok");
+$("#ftBad").onclick = () => ftRun("bad");
+$("#ftReset").onclick = ftReset;
+$("#ftEnter").onclick = () => { if (ftS.running) return; ftPopClose(); ftSec.forEach(S => S.zone.classList.remove("sel")); ftInside(!ftS.inside); };
+$("#ftPause").onclick = ftTogglePause;
+$("#ftSpeed").onchange = e => ftS.speed = +e.target.value;
+document.addEventListener("keydown", e => {
+  if (ftEl.hidden) return;
+  if (e.key === "Escape"){ if (ftPop.classList.contains("show") && !ftS.running){ ftPopClose(); ftOverview(false); } else closeFT(); }
+  if (e.key === " " && e.target.tagName !== "SELECT" && e.target.tagName !== "BUTTON"){ e.preventDefault(); ftS.running ? ftTogglePause() : ftRun("ok"); }
+});
+window.addEventListener("resize", () => { if (!ftEl.hidden && !ftS.running) ftOverview(true); });
+// #tour opens this view · #tour-run / #tour-bad also start the tour
+if (location.hash.startsWith("#tour")){
+  openFT();
+  if (location.hash === "#tour-run") setTimeout(() => ftRun("ok"), 500);
+  if (location.hash === "#tour-bad") setTimeout(() => ftRun("bad"), 500);
+}
+</script>
+</body>
+</html>
